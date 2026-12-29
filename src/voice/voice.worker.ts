@@ -12,8 +12,9 @@ export type VoiceAsk = { type: 'load'; folder: string; bytes: number; threads: n
 export type VoiceAnswer = { type: 'progress'; share: number } | { type: 'ready' } | { type: 'failed'; why: string } | { type: 'said'; id: number; audio?: Float32Array };
 
 const RATE = 24_000;
-/** How much faster than speaking it has to be, so that nobody waits for it. */
-const FAST = 1.05;
+/** How fast it has to be, where 1 is as fast as speaking. A little slower is still fine: lines are made ahead, and a picture waits for its first one. */
+const FAST = 0.7;
+const TRIES = 4;
 /** The name of the store has to change with the model. */
 const STORE = 'narrator-1';
 const send = (answer: VoiceAnswer) => postMessage(answer);
@@ -67,7 +68,7 @@ async function load({ folder, bytes, threads }: Extract<VoiceAsk, { type: 'load'
   // The first sentence always takes longer, and the computer may be busy with the pictures for a moment, so the best one counts.
   await make('Ready.');
   let speed = 0;
-  for (let tries = 0; tries < 3 && speed < FAST; tries++) {
+  for (let tries = 0; tries < TRIES && speed < FAST; tries++) {
     const began = performance.now();
     const seconds = (await make('Nobody had moved since it got light.')).length / RATE;
     speed = Math.max(speed, seconds / ((performance.now() - began) / 1000));

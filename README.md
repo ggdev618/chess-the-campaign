@@ -15,6 +15,8 @@ Type your name on the first screen, and the story calls you by it. The game open
 
 ## Play a friend
 
+The game is online at https://ggdev618.github.io/chess-the-campaign/.
+
 Choose "A friend" on the first screen and send the link. Both of you have to type a name: it is what the other one fights against, and what their narrator says. Each of you sees yourself as the king of Arden and is told the same battle from your own side. The picture and the board change places for both at the same moment: whoever is done first, or skips, waits for the other (`meet` in `src/online/online-match.ts`). Everybody on the board has the same name on both screens, and whenever one of you sees a scene, so does the other. The story is under `friend` in `content/wars/the-valley.json`, where `Rival` stands for the name. The game can run in two ways:
 
 - **On your computer** (`npm run dev`), the referee is part of the server. That reaches a second window, but nobody elsewhere.
