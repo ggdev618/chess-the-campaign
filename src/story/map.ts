@@ -38,10 +38,10 @@ export function words(ground: Ground): { place: string; at: string; to: string; 
   const tower = (place: string) => ({ place, at: `at ${place}`, to: `to ${place}`, along: `along the wall of ${place}` });
   const palace = (place: string) => ({ place, at: `at ${place}`, to: `to ${place}`, along: `through the courts of ${place}` });
   switch (ground) {
-    case 'yourPalace': return palace('your palace');
+    case 'yourPalace': return palace("the king's palace");
     case 'theirPalace': return palace(`${THEIR_KINGDOM}'s palace`);
-    case 'yourRiverTower': return tower('your river tower');
-    case 'yourForestTower': return tower('your forest tower');
+    case 'yourRiverTower': return tower("the king's river tower");
+    case 'yourForestTower': return tower("the king's forest tower");
     case 'theirRiverTower': return tower(`${THEIR_KINGDOM}'s river tower`);
     case 'theirForestTower': return tower(`${THEIR_KINGDOM}'s forest tower`);
     case 'gate': return { place: 'the old gate', at: 'at the old gate', to: 'to the old gate', along: 'along the wall by the old gate' };

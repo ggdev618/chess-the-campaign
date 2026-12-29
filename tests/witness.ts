@@ -22,16 +22,16 @@ const PLACES = ['the river', 'the woods', 'the wheat', 'the burned village', 'th
 const AT: Record<string, [string, string, string]> = {
   'the river': ['by', 'to', 'along'], 'the woods': ['in', 'into', 'through'], 'the wheat': ['in', 'into', 'through'], 'the burned village': ['in', 'into', 'through'],
   'the old gate': ['at', 'to', 'along the wall by'], "Carrow's camp": ['in', 'into', 'through'],
-  'your palace': ['at', 'to', 'through the courts of'], "Carrow's palace": ['at', 'to', 'through the courts of'],
+  "the king's palace": ['at', 'to', 'through the courts of'], "Carrow's palace": ['at', 'to', 'through the courts of'],
 };
 /** What a place is called, worked out from the square. */
 function placeOf(square: number, you: Color): string {
   const column = you === 'white' ? square % 8 : 7 - (square % 8);
   const tower = column <= 1 ? 'river tower' : column >= 6 ? 'forest tower' : '';
   const ahead = row(square, you);
-  if (ahead === 1) return 'your palace';
+  if (ahead === 1) return "the king's palace";
   if (ahead === 8) return "Carrow's palace";
-  if (ahead === 2) return tower ? `your ${tower}` : 'the old gate';
+  if (ahead === 2) return tower ? `the king's ${tower}` : 'the old gate';
   if (ahead === 7) return tower ? `Carrow's ${tower}` : "Carrow's camp";
   return column >= 6 ? 'the woods' : column > 1 ? 'the wheat' : ahead <= 4 ? 'the river' : 'the burned village';
 }
@@ -173,7 +173,7 @@ export function falseClaims(game: Game, story: Story): string[] {
     });
 
     /** Every way in which it would be right to speak of this person. */
-    const called = (id: string): string => (isKing(id) ? (side(id) === you ? 'you' : enemy.called) : `${side(id) === you ? '' : "(?:Carrow's )?"}${plain(people.get(id)!.name)}`);
+    const called = (id: string): string => (isKing(id) ? (side(id) === you ? 'the king' : enemy.called) : `${side(id) === you ? '' : "(?:Carrow's )?"}${plain(people.get(id)!.name)}`);
 
     for (const entry of said) {
       const say = (what: string) => wrong.push(`${ply}. ${move.san}: ${what} ("${entry.text}")`);
@@ -323,14 +323,14 @@ export function falseClaims(game: Game, story: Story): string[] {
 
       // The words say what is claimed, about the right people, and nothing more.
       if (claims.length) {
-        const pronoun = PRONOUNS[enemy.pronoun];
-        const [S, F] = [mine ? 'you' : enemy.called, mine ? enemy.called : 'you'];
+        const pronoun = PRONOUNS[mine ? 'he' : enemy.pronoun];
+        const [S, F] = [mine ? 'the king' : enemy.called, mine ? enemy.called : 'the king'];
         const mover = placeOf(to, you);
         const going = placeOf(from, you) === mover ? (AT[mover]?.[2] ?? 'along the wall of') : (AT[mover]?.[1] ?? 'to');
         const left = next.count(color);
         const words: Record<string, string> = {
-          s: S, S: mine ? 'your' : `(?:${enemy.called}'s|${pronoun.his})`, his: mine ? 'your' : pronoun.his, he: mine ? 'you' : pronoun.he, him: mine ? 'you' : pronoun.him,
-          self: mine ? 'yourself' : pronoun.self, swas: mine ? 'were' : 'was', k: S, f: F, was: mine ? 'was' : 'were', foes: mine ? `(?:${enemy.called}'s|${pronoun.his})` : 'your', E: enemy.called, home: mine ? "Carrow's palace" : 'your palace',
+          s: S, S: `(?:${S}'s|${pronoun.his})`, his: pronoun.his, he: pronoun.he, him: pronoun.him, self: pronoun.self, swas: 'was', k: S, f: F, was: 'was',
+          foes: `(?:${F}'s|${PRONOUNS[mine ? enemy.pronoun : 'he'].his})`, E: enemy.called, home: mine ? "Carrow's palace" : "the king's palace",
           place: mover, at: atPlace(mover), to: `${going} ${mover}`, ...(left > 2 && { left: NUMBERS[left - 1]! }),
         };
         const parts = claims.map(({ kind, who, values = {} }) => {
@@ -363,12 +363,12 @@ export function falseClaims(game: Game, story: Story): string[] {
             if (part === 'came') return previous?.piece === id && entry.kind === 'move' ? 'had come for' : '(?!)';
             if (part === 'only') return old.guards(id).length === 0 ? 'had nobody else' : '(?!)';
             if (part === 'partner') { const tie = story.cast.bondOf(id as PieceId); return tie ? plain(tie.a === id ? tie.texts.bIs : tie.texts.aIs) : '(?!)'; }
-            if (part) return isKing(id) && side(id) === you ? '(?!)' : PRONOUNS[isKing(id) ? enemy.pronoun : people.get(id)!.pronoun][part.toLowerCase() as 'he'];
+            if (part) return PRONOUNS[isKing(id) ? (side(id) === you ? 'he' : enemy.pronoun) : people.get(id)!.pronoun][part.toLowerCase() as 'he'];
             return called(id);
           }).replace(/,/g, ',?').replace(/\b(they\)? )(\(\?:)?was\b/gi, enemy.pronoun === 'they' ? '$1$2were' : '$&'));
           return `(?:${written.join('|')})`;
         });
-        const match = entry.text.match(new RegExp(`^${parts.join(' ')}$`, 'i'));
+        const match = entry.text.match(new RegExp(`^${parts.join(' ').replaceAll("the king's", "(?:the king's|his)")}$`, 'i'));
         if (!match) say(`the words don't fit ${claims.map(({ kind }) => kind).join(' + ')}`);
         for (const [name] of entry.text.matchAll(new RegExp(NAMES, 'g'))) {
           if (!claims.some(({ who }) => Object.values(who).some((id) => id && (people.get(id)?.name === name || people.get(story.cast.partner(id)!)?.name === name || kills(id).some((one) => people.get(one.id)?.name === name))))) say(`${name} has nothing to do with it`);
@@ -413,16 +413,16 @@ export function falseClaims(game: Game, story: Story): string[] {
     for (const { kind, text } of said) {
       const claim = (ok: boolean, what: string) => { if (!ok) wrong.push(`${ply}. ${move.san}: ${what} ("${text}")`); };
       if (kind === 'turn') {
-        if (/first time that day/.test(text)) claim(move.check && !checked.has(foe) && /your own life/.test(text) === !mine, 'not the first danger');
-        if (/first death of the day/.test(text)) claim(deaths.length === 1 && !!captured && /one of yours/.test(text) === !mine, 'not the first death');
+        if (/first time that day/.test(text)) claim(move.check && !checked.has(foe) && /the king's own life/.test(text) === !mine, 'not the first danger');
+        if (/first death of the day/.test(text)) claim(deaths.length === 1 && !!captured && /one of the king's/.test(text) === !mine, 'not the first death');
         const lost = (who: Color) => NUMBERS[deaths.filter((one) => side(one.id) === who).length];
-        const ten = text.match(/Ten soldiers were dead now, (\w+) of yours and (\w+) of/);
+        const ten = text.match(/Ten soldiers were dead now, (\w+) of the king's and (\w+) of/);
         if (ten) claim(deaths.length === 10 && ten[1] === lost(you) && ten[2] === lost(other(you)), 'the count is wrong');
         const lead = [...next.where.keys()].reduce((n, id) => n + (side(id) === you ? 1 : -1) * WORTH[next.roles.get(id)!], 0);
         const about = (turn: 'their queen dies' | 'your queen dies') => text === story.cast.own(bare(enemy.turns[turn], () => [], () => {}));
         if (about('their queen dies') || about('your queen dies')) claim(!!captured && captured.piece[6] === 'd' && /[18]$/.test(captured.piece) && about('their queen dies') === mine, 'that is not who died');
-        if (/^You were winning/.test(text)) claim(lead >= 5, 'you are not winning');
-        if (/^You were losing/.test(text)) claim(lead <= -5, 'you are not losing');
+        if (/^The king was winning/.test(text)) claim(lead >= 5, 'you are not winning');
+        if (/^The king was losing/.test(text)) claim(lead <= -5, 'you are not losing');
         if (/weren't many left/.test(text)) claim(next.where.size <= 12, 'there are many left');
       }
       if (kind === 'standing') {
@@ -431,10 +431,10 @@ export function falseClaims(game: Game, story: Story): string[] {
           return who === 'you' ? many(you) > many(other(you)) : many(you) < many(other(you));
         });
         const listed = (part: string | undefined) => ['the wheat', 'the river', 'the burned village', 'the woods'].filter((name) => part?.includes(name));
-        const parts = [text.match(/you held (.+?)(?:, and \w+ held|\.)/)?.[1], text.match(new RegExp(`${enemy.called} held (.+?)\\.`))?.[1]];
+        const parts = [text.match(/the king held (.+?)(?:, and \w+ held|\.)/)?.[1], text.match(new RegExp(`${enemy.called} held (.+?)\\.`))?.[1]];
         claim(listed(parts[0]).join() === held('you').join() && listed(parts[1]).join() === held('they').join(), 'that is not who holds what');
         const lost = (who: Color) => NUMBERS[deaths.filter((one) => side(one.id) === who).length];
-        const cost = text.match(/You (?:had lost (\w+) of your people|hadn't lost anybody), and \w+ (?:had lost (\w+)|hadn't lost anybody)\./);
+        const cost = text.match(/The king (?:had lost (\w+) of his people|hadn't lost anybody), and \w+ (?:had lost (\w+)|hadn't lost anybody)\./);
         claim(cost ? (cost[1] ?? 'none') === lost(you) && (cost[2] ?? 'none') === lost(other(you)) : /Nobody had been killed yet/.test(text) && !deaths.length, 'the count is wrong');
       }
       if (kind === 'aside') {

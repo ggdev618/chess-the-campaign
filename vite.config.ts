@@ -17,6 +17,6 @@ export default defineConfig(({ mode }) => {
     server: { watch: { ignored: ['**/dist/**', '**/dist-site/**'] } },
     worker: { format: 'es' },
     optimizeDeps: { exclude: ['onnxruntime-web', 'kokoro-js'] },
-    build: { target: 'es2022', outDir: site ? 'dist-site' : 'dist', rollupOptions: { input: site ? ['index.html'] : ['index.html', 'maia-proof.html', 'look-test.html', 'scene-test.html'] } },
+    build: { target: 'es2022', outDir: site ? 'dist-site' : 'dist', rollupOptions: { input: site ? ['index.html'] : ['index.html', 'maia-proof.html', 'scene-test.html'] } },
   };
 });

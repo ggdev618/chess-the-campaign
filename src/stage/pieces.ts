@@ -65,17 +65,17 @@ export function mossy(stone: Node<'vec3'>, dark: Node<'float'>, amount: number, 
   // It starts in the hollows, which are the darker parts of the stone.
   const cloud = cloudsAt(positionWorld as Node<'vec3'>, 0.17);
   const patches = cloud.r.sub(0.5).mul(2.4).add(normalWorld.y.mul(level)).add(dark.mul(0.9)).sub(0.86);
-  const moss = smoothstep(0.0, 0.16, patches).mul(amount);
+  const moss = smoothstep(0.0, 0.34, patches).mul(amount).mul(0.85);
   const fine = dark.oneMinus().mul(1.5).add(0.05);
-  return mix(stone, vec3(0.1, 0.17, 0.02).mul(fine), moss) as Node<'vec3'>;
+  return mix(stone, vec3(0.1, 0.13, 0.035).mul(fine), moss) as Node<'vec3'>;
 }
 /** Stone pictures come out pale and even. This gives them back their darks. */
 const deepen = (color: Node<'vec3'>, tone: Node<'float'>) => color.pow(1.45).mul(1.15).mul(tone) as Node<'vec3'>;
 
-export function scanned(color: Texture, bump: Texture): MeshLambertNodeMaterial {
+export function scanned(color: Texture, bump: Texture, own = false): MeshLambertNodeMaterial {
   const material = new MeshLambertNodeMaterial();
   const seen = texture(color).rgb as Node<'vec3'>;
-  material.colorNode = mossy(deepen(seen, attribute<'float'>('tone', 'float')), seen.g.oneMinus() as Node<'float'>, 0.85);
+  material.colorNode = own ? seen.mul(attribute<'float'>('tone', 'float')) as Node<'vec3'> : mossy(deepen(seen, attribute<'float'>('tone', 'float')), seen.g.oneMinus() as Node<'float'>, 0.85);
   material.normalNode = normalMap(texture(bump));
   return inked(material, 1);
 }
@@ -100,6 +100,44 @@ export function dressed({ color, bumps: bump }: Scans['stone'], moss = 0.6, tint
   const seen = mix(full, vec3(0.31), trodden.mul(0.5)) as Node<'vec3'>;
   const stone = deepen(seen, tone);
   material.colorNode = moss ? mossy(stone, full.g.oneMinus() as Node<'float'>, moss, 0.06) : stone.mul(vec3(...tint)) as Node<'vec3'>;
+  return inked(material, 1);
+}
+
+interface Laid { scale?: number; tint?: Three; stain?: number; damp?: number; bump?: number }
+/** Weather on a wall: streaks where rain runs down, and damp where it stands on the ground. */
+function weathered(color: Node<'vec3'>, stain: number, damp: number): Node<'vec3'> {
+  const streaks = cloudsAt(positionWorld.mul(vec3(1.7, 0.11, 1.7)) as Node<'vec3'>, 0.21).r.sub(0.5).mul(2 * stain);
+  const patches = cloudsAt(positionWorld as Node<'vec3'>, 0.045).g.sub(0.5).mul(1.5 * stain);
+  const upright = float(1).sub(normalWorld.y.abs());
+  const wet = smoothstep(1.3, 0, positionWorld.y.add(cloudsAt(positionWorld as Node<'vec3'>, 0.12).b.mul(1.1)).sub(0.45)).mul(upright).mul(damp);
+  const green = smoothstep(0.54, 0.72, cloudsAt(positionWorld as Node<'vec3'>, 0.09).r.add(normalWorld.y.mul(0.05))).mul(damp).mul(0.5);
+  const aged = color.mul(float(1).add(streaks.mul(upright)).add(patches).clamp(0.45, 1.35));
+  return mix(mix(aged, color.mul(vec3(0.5, 0.52, 0.42)), wet.mul(0.8)), color.mul(vec3(0.62, 0.74, 0.4)), green) as Node<'vec3'>;
+}
+/** Photographed masonry in its own colours, laid on from three sides. `scale` is how much of it there is to a metre. */
+export function built({ color, bumps: bump }: Scans['stone'], { scale = 0.33, tint = [1, 1, 1], stain = 0.45, damp = 1, bump: rough = 1 }: Laid = {}): MeshLambertNodeMaterial {
+  const material = new MeshLambertNodeMaterial();
+  const p = positionWorld.mul(scale);
+  const faces = abs(normalWorld).pow(8);
+  const share = faces.div(faces.x.add(faces.y).add(faces.z));
+  const from = (picture: Texture) => [texture(picture, p.zy), texture(picture, p.xz), texture(picture, p.xy)] as const;
+  const [cx, cy, cz] = from(color);
+  const [a, b, c] = from(bump).map((n) => n.xy.mul(2).sub(1)) as [Node<'vec2'>, Node<'vec2'>, Node<'vec2'>];
+  const lean = vec3(0, a.y, a.x).mul(share.x).add(vec3(b.x, 0, b.y.negate()).mul(share.y)).add(vec3(c.x, c.y, 0).mul(share.z));
+  material.normalNode = transformNormalToView(normalWorld.add(lean.sub(normalWorld.mul(dot(lean, normalWorld))).mul(rough)).normalize());
+  const seen = cx.rgb.mul(share.x).add(cy.rgb.mul(share.y)).add(cz.rgb.mul(share.z)).mul(attribute<'float'>('tone', 'float')).mul(vec3(...tint)) as Node<'vec3'>;
+  material.colorNode = weathered(seen, stain, damp);
+  return inked(material, 1);
+}
+/** The same for a slope, which carries its own measures in metres. */
+export function covered({ color, bumps: bump }: Scans['stone'], { scale = 0.33, tint = [1, 1, 1], stain = 0.5 }: Laid = {}): MeshLambertNodeMaterial {
+  const material = new MeshLambertNodeMaterial({ side: DoubleSide });
+  const at = uv().mul(scale);
+  material.normalNode = normalMap(texture(bump, at));
+  const moss = smoothstep(0.55, 0.7, cloudsAt(positionWorld as Node<'vec3'>, 0.07).g).mul(0.45);
+  const seen = texture(color, at).rgb.mul(vec3(...tint)).mul(attribute<'float'>('tone', 'float')) as Node<'vec3'>;
+  const aged = seen.mul(cloudsAt(positionWorld as Node<'vec3'>, 0.06).r.sub(0.5).mul(2 * stain).add(1)) as Node<'vec3'>;
+  material.colorNode = mix(aged, seen.mul(vec3(0.75, 0.9, 0.45)), moss) as Node<'vec3'>;
   return inked(material, 1);
 }
 

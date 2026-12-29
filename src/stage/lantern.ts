@@ -5,10 +5,12 @@ import { groundHeight } from './land.ts';
 import { light } from './light.ts';
 import { cloth, inked, steel } from './material.ts';
 
+/** Marks whatever throws a shadow by lamplight. */
+export const LAMPLIT = 3;
+
 export class Lantern extends Group {
   private readonly hanging = new Group();
   private still = false;
-  private beats = 0;
   private readonly flame: Mesh;
   private readonly glow = new PointLight(new Color('#ff8a34'), 1, 14, 1.7);
 
@@ -25,6 +27,7 @@ export class Lantern extends Group {
       this.glow.castShadow = true;
       this.glow.shadow.mapSize.set(512, 512);
       this.glow.shadow.camera.near = 0.25;
+      this.glow.shadow.camera.layers.set(LAMPLIT);
       this.glow.shadow.autoUpdate = false;
       this.glow.shadow.bias = -0.004;
       this.glow.shadow.normalBias = 0.03;
@@ -66,9 +69,8 @@ export class Lantern extends Group {
     for (const child of this.hanging.children) if (child !== this.glow) child.visible = !fire;
   }
 
-  swing(time: number): void {
-    // Its shadows are drawn six times over, so only a few times a second.
-    if (this.still) this.glow.shadow.needsUpdate = this.beats++ % 4 === 0;
+  swing(time: number, shadows = true): void {
+    if (this.still) this.glow.shadow.needsUpdate = shadows;
     const flicker = 0.86 + 0.1 * Math.sin(time * 9.7) * Math.sin(time * 6.1) + 0.06 * Math.sin(time * 23);
     this.glow.intensity = light.lantern.value * flicker * 0.32 * this.strength;
     this.flame.scale.set(0.95 + 0.1 * Math.sin(time * 17), 0.8 + flicker * 0.3, 1);

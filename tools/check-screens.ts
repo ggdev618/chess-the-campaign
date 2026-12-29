@@ -142,7 +142,7 @@ const checks: Record<string, () => Promise<void>> = {
     await start(page);
     const toMove = () => page.locator('.strip.active strong').allTextContents();
     assert.equal(await page.locator('.clock').count(), 0);
-    assert.deepEqual(await toMove(), ['You']);
+    assert.deepEqual(await toMove(), ['The king']);
     assert.ok(!/clock/i.test(await page.locator('.game').innerText()));
     await square(page, 'e2').click();
     await square(page, 'e4').click();
@@ -208,7 +208,7 @@ const checks: Record<string, () => Promise<void>> = {
     await page.getByRole('button', { name: 'Keep playing' }).click();
     await page.getByRole('button', { name: 'Resign' }).click();
     await page.getByRole('button', { name: 'Yes, resign' }).click();
-    assert.equal(await page.locator('.result').textContent(), 'You resigned. King Tobin wins.');
+    assert.equal(await page.locator('.result').textContent(), 'The king resigned. King Tobin wins.');
     if (shots) await page.screenshot({ path: `${shots}/ended.png` });
     await page.getByRole('button', { name: 'Play again' }).click();
     assert.equal(await page.locator('.san').count(), 0);
@@ -228,12 +228,12 @@ const checks: Record<string, () => Promise<void>> = {
     await king.fill('King Arthur <3');
     assert.equal(await king.inputValue(), 'Arthur ');
     await page.getByRole('button', { name: 'Play Tobin' }).click({ timeout: 60_000 });
-    assert.match(await page.locator('.record').innerText(), /You are King Arthur of Arden\.[^]*His father was king before him, and he was your closest friend/);
+    assert.match(await page.locator('.record').innerText(), /This is King Arthur of Arden, and this is his palace\.[^]*The crown belonged to his father, who was the closest friend of/);
     if (shots) await page.screenshot({ path: `${shots}/opening.png`, fullPage: true });
     await page.getByRole('button', { name: 'Begin the battle' }).click();
     await square(page, 'g1').hover();
     const about = page.locator('.about');
-    assert.match(await about.innerText(), /^Knight \w+\s+One of yours/);
+    assert.match(await about.innerText(), /^Knight \w+\s+One of the king's/);
     assert.match(await about.innerText(), /Hasn't moved yet/);
     // Everybody's name is above them, with what they are, and none is wider than its square by more than a little.
     const names = await page.locator('.piece .who').allTextContents();
@@ -255,7 +255,7 @@ const checks: Record<string, () => Promise<void>> = {
     await page.getByRole('button', { name: 'Resign' }).click();
     await page.getByRole('button', { name: 'Yes, resign' }).click();
     await page.getByRole('button', { name: 'Read the story' }).click();
-    assert.match(await page.locator('.record').innerText(), /You lost against King Tobin/);
+    assert.match(await page.locator('.record').innerText(), /The king lost against King Tobin/);
     await page.getByRole('button', { name: 'Back to the board' }).first().click();
     await page.getByRole('button', { name: 'Choose a commander' }).click();
     await page.getByText('Off', { exact: true }).click();
@@ -400,7 +400,7 @@ const checks: Record<string, () => Promise<void>> = {
     await page.getByRole('button', { name: 'Play Tobin' }).click({ timeout: 60_000 });
     await page.getByText("The scenes couldn't be shown").waitFor({ timeout: 45_000 });
     await ready(page);
-    assert.match(await page.locator('.tale').innerText(), /This is your palace/);
+    assert.match(await page.locator('.tale').innerText(), /this is his palace/);
     await square(page, 'e2').click();
     await square(page, 'e4').click();
     await page.waitForFunction(() => window.match.game.moves.length === 2);
@@ -471,7 +471,7 @@ const checks: Record<string, () => Promise<void>> = {
     await host.getByText('The connection is lost').waitFor({ state: 'hidden' });
     await play(guest, 'd8', 'h4', 4);
     assert.equal(await host.locator('.result').textContent(), 'Checkmate. King Mira wins.');
-    assert.equal(await guest.locator('.result').textContent(), 'Checkmate. You beat King Arthur.');
+    assert.equal(await guest.locator('.result').textContent(), 'Checkmate. The king beat King Arthur.');
     await guest.getByRole('button', { name: 'Play again' }).click();
     await host.getByText('King Mira wants to play again').waitFor();
     if (shots) await host.screenshot({ path: `${shots}/again.png` });
@@ -480,7 +480,7 @@ const checks: Record<string, () => Promise<void>> = {
     await play(guest, 'e2', 'e4', 1);
     await host.getByRole('button', { name: 'Resign' }).click();
     await host.getByRole('button', { name: 'Yes, resign' }).click();
-    await guest.locator('.result', { hasText: 'King Arthur resigned. You win.' }).waitFor();
+    await guest.locator('.result', { hasText: 'King Arthur resigned. The king wins.' }).waitFor();
     // The ending is longer than a click is willing to wait.
     await Promise.all([host, guest].map(over));
     await guest.getByRole('button', { name: 'Leave' }).click();
@@ -542,8 +542,8 @@ const checks: Record<string, () => Promise<void>> = {
     assert.ok(apart.every((ms) => ms < 500), apart.join());
     assert.ok(turns[0]![3]!.at - turns[0]![2]!.at > 6_000);
     const tales = await Promise.all([host, guest].map((page) => page.locator('.tale').textContent()));
-    assert.match(tales[0]!, /You are King Arthur.*Carrow is ruled by King Mira/s);
-    assert.match(tales[1]!, /You are King Mira.*Carrow is ruled by King Arthur/s);
+    assert.match(tales[0]!, /This is King Arthur.*Carrow is ruled by King Mira/s);
+    assert.match(tales[1]!, /This is King Mira.*Carrow is ruled by King Arthur/s);
     const pawns = await Promise.all([host, guest].map(async (page) => /Pawn \w+/.exec((await page.locator('.tale .move').textContent())!)?.[0]));
     assert.ok(pawns[0] && pawns[0] === pawns[1], pawns.join());
     // Nobody in between can read any of it.
@@ -567,7 +567,7 @@ const checks: Record<string, () => Promise<void>> = {
     await play(guest, 'e2', 'e4', 1);
     await host.getByRole('button', { name: 'Resign' }).click();
     await host.getByRole('button', { name: 'Yes, resign' }).click();
-    await guest.locator('.result', { hasText: 'King Arthur resigned. You win.' }).waitFor();
+    await guest.locator('.result', { hasText: 'King Arthur resigned. The king wins.' }).waitFor();
     // The ending is longer than a click is willing to wait.
     await Promise.all([host, guest].map(over));
     await host.getByRole('button', { name: 'Leave' }).click();
@@ -580,7 +580,7 @@ const checks: Record<string, () => Promise<void>> = {
     // The page has closed itself off, so that the voice may use more than one processor core.
     await page.waitForFunction(() => crossOriginIsolated, null, { timeout: 15_000 });
     await page.getByRole('button', { name: 'Play Tobin' }).click({ timeout: 60_000 });
-    await page.locator('.caption', { hasText: 'This is your palace' }).waitFor({ timeout: 60_000 });
+    await page.locator('.caption', { hasText: 'this is his palace' }).waitFor({ timeout: 60_000 });
     await page.waitForFunction(() => (window as unknown as { heard: Heard[] }).heard.some(({ ended, seconds }) => ended && seconds > 3), null, { timeout: 30_000 });
     await skipIntro(page);
     await square(page, 'e2').click();
@@ -647,7 +647,7 @@ const run = async ([name, check]: [string, () => Promise<void>]) => {
 const wanted = Object.entries(checks).filter(([name]) => name.includes(only));
 /** How much of the computer a check needs. More at once would only wait for each other, and then nothing on the screen comes when it should. */
 const ROOM = 6;
-const needs = (name: string): number => (/^commanders pause|inside the browser/.test(name) ? ROOM : /friends/.test(name) ? 3 : 1);
+const needs = (name: string): number => (/^commanders pause|inside the browser/.test(name) ? ROOM : /friends/.test(name) ? 4 : /scene fills|narrator says|every line|Firefox/.test(name) ? 2 : 1);
 // The large ones last: some of them measure time, or need nearly everything.
 const waiting = [...wanted].sort(([a], [b]) => needs(a) - needs(b));
 let free = ROOM;

@@ -21,6 +21,8 @@ export interface Stance {
   both: [on: number, along: number];
   feet: [leftX: number, leftY: number, leftZ: number, rightX: number, rightY: number, rightZ: number];
   toes: [left: number, right: number];
+  /** How far each heel is lifted: the foot points down (more than 0) or up (less). */
+  heels: [left: number, right: number];
   /** Which way the shield faces: turned to the left, and tilted up. */
   shield: [turn: number, tilt: number];
   /** The whole body tipping over from the feet: forward, and to the left. */
@@ -32,7 +34,7 @@ export interface Stance {
 const EASY: Stance = {
   hips: [0.022, 0.93, 0], hipsTurn: [0.02, 0.1, -0.045], chest: [0.045, -0.07, 0.05], head: [0.16, 0.06, 0.02],
   grip: [-0.4, 1.17, 0.21], aim: [0.045, 1, -0.03], left: [0.3, 0.88, 0.09], leftAim: [-0.05, -1, 0.3], right: [-0.3, 0.88, 0.09], both: [0, 0],
-  feet: [0.105, 0.095, -0.02, -0.17, 0.095, 0.12], toes: [0.2, -0.42], shield: [1.1, 0], tip: [0, 0], dropped: [0],
+  feet: [0.105, 0.095, -0.02, -0.17, 0.095, 0.12], toes: [0.2, -0.42], heels: [0, 0], shield: [1.1, 0], tip: [0, 0], dropped: [0],
 };
 const with_ = (from: Stance, change: Partial<Stance>): Stance => ({ ...from, ...change });
 const WIDE = { hips: [0, 0.86, 0.02], hipsTurn: [0.06, -0.35, 0], feet: [0.13, 0.095, 0.26, -0.17, 0.095, -0.26], toes: [0.1, -0.75] } satisfies Partial<Stance>;
@@ -140,39 +142,33 @@ const mace: Record<StanceName, Stance> = Object.fromEntries(Object.entries(sword
 
 export const STANCES: Record<Arm, Record<StanceName, Stance>> = { spear, staff: spear, sword, long, mace };
 
-export function blend(from: Stance, to: Stance, share: number): Stance {
-  if (share <= 0) return from;
-  if (share >= 1) return to;
-  const mixed: Record<string, number[]> = {};
-  for (const key of Object.keys(from) as (keyof Stance)[]) mixed[key] = from[key].map((n, i) => n + ((to[key] as number[])[i]! - n) * share);
-  return mixed as unknown as Stance;
-}
-
-/** Puts the feet through their steps. `far` is how many metres have been covered, `much` how fully they are walking, and `sprint` how nearly as fast as they can go. */
-export function walking(stance: Stance, far: number, much: number, running: number, sprint = 0): Stance {
-  if (much <= 0) return stance;
-  const stride = 0.34 + running * 0.24 + sprint * 0.2;
-  const foot = (phase: number) => {
-    const p = ((phase % 1) + 1) % 1;
-    // On the ground for a little over half of each step, then swung through.
-    const down = 0.58 - running * 0.14 - sprint * 0.1;
-    if (p < down) return { z: stride * (1 - (2 * p) / down), y: 0.095 };
-    const swing = (p - down) / (1 - down);
-    return { z: stride * (2 * swing * swing * (3 - 2 * swing) - 1), y: 0.095 + Math.sin(swing * Math.PI) * (0.13 + running * 0.16 + sprint * 0.2) };
-  };
-  const phase = far / (stride * (3.45 + sprint * 1.1));
-  const [left, right] = [foot(phase), foot(phase + 0.5)];
-  /** How bent the knees stay. */
-  const low = Math.max(0, 0.84 - stance.hips[1]);
-  const bounce = Math.abs(Math.sin(phase * Math.PI * 2)) * (0.022 + running * 0.02 + sprint * 0.035);
-  const swing = Math.sin(phase * Math.PI * 2);
-  const onFoot: Stance = {
-    ...stance,
-    hips: [stance.hips[0] * 0.5, 0.9 - low - running * 0.05 - sprint * 0.03 + bounce, 0], hipsTurn: [0.05 + running * 0.1 + sprint * 0.14 + (low ? stance.hipsTurn[0] : 0), swing * 0.1, 0],
-    chest: [stance.chest[0] * (low ? 1 : 0.5) + 0.06 + running * 0.2 + sprint * 0.12, stance.chest[1] * 0.6 - swing * (0.09 + sprint * 0.2), 0],
-    feet: [0.095, left.y, left.z, -0.095, right.y, right.z], toes: [0.08, -0.08],
-    left: stance.left.map((n, i) => n + (i === 2 ? swing * (0.13 + sprint * 0.24) : i === 1 ? sprint * 0.16 : 0)) as Three,
-    grip: stance.grip.map((n, i) => n + (i === 2 ? -swing * (0.05 + sprint * 0.1) : i === 1 ? bounce : 0)) as Three,
-  };
-  return blend(stance, onFoot, much);
-}
+// In the saddle. The legs are long and nearly straight, the reins are in the left hand, and a blow comes from above.
+const SEAT = with_(EASY, {
+  hips: [0, 1.5, -0.13], hipsTurn: [0, 0, 0], chest: [0.02, 0, 0], head: [0.05, 0, 0], grip: [-0.36, 1.58, 0.26], aim: [-0.06, 1, 0.16], left: [0.17, 1.56, 0.3], leftAim: [-0.5, -0.25, 0.9],
+  feet: [0.42, 0.79, 0.1, -0.42, 0.79, 0.1], toes: [0.35, -0.35], heels: [-0.12, -0.12], shield: [1.25, 0.05],
+});
+const FORWARD = { hips: [0, 1.54, -0.06], chest: [0.3, -0.12, 0], head: [-0.18, 0.1, 0], left: [0.15, 1.6, 0.42] } satisfies Partial<Stance>;
+const saddle: Record<StanceName, Stance> = {
+  ...sword,
+  stand: SEAT, still: with_(SEAT, { head: [0.02, 0, 0] }), bow: with_(SEAT, { chest: [0.16, 0, 0], head: [0.6, 0, 0], grip: [-0.36, 1.5, 0.22] }), look: with_(SEAT, { head: [-0.05, 0.4, 0], chest: [0, 0.2, 0] }),
+  carry: with_(SEAT, { ...FORWARD, chest: [0.16, -0.05, 0], head: [-0.06, 0.05, 0] }),
+  point: with_(SEAT, { ...FORWARD, grip: [-0.34, 1.86, 0.5], aim: [0.05, 0.02, 1] }),
+  guard: with_(SEAT, { chest: [0.06, -0.15, 0], head: [0.02, 0.15, 0], grip: [-0.36, 1.86, 0.24], aim: [0.14, 0.9, 0.3], left: [0.2, 1.68, 0.34], shield: [0.7, 0] }),
+  wind: with_(SEAT, { chest: [-0.1, -0.35, 0.06], head: [0.12, 0.1, 0], grip: [-0.44, 2.2, -0.04], aim: [-0.05, 0.62, -0.72] }),
+  strike: with_(SEAT, { hips: [-0.04, 1.49, -0.08], chest: [0.42, 0.3, -0.22], head: [0.12, -0.45, -0.1], grip: [-0.52, 1.5, 0.5], aim: [-0.34, -0.42, 0.82] }),
+  after: with_(SEAT, { chest: [0.14, -0.1, -0.05], head: [0.3, -0.3, 0], grip: [-0.46, 1.4, 0.14], aim: [-0.12, -0.8, 0.45] }),
+  hit: with_(SEAT, { hips: [0.02, 1.52, -0.17], chest: [-0.5, 0.25, 0.2], head: [-0.4, 0.2, 0.2], grip: [-0.62, 1.8, 0.0], aim: [-0.6, 0.6, 0.1], left: [0.5, 1.9, 0.2], leftAim: [0.6, 0.4, 0.4], shield: [0.9, 0.5] }),
+};
+/** `left` is for an enemy on the other side of the horse, where a blow has to come across its neck. */
+export const RIDING: Record<'right' | 'left', Record<StanceName, Stance>> = {
+  right: saddle,
+  left: {
+    ...saddle,
+    wind: with_(saddle.wind, { chest: [-0.06, 0.1, 0.02], head: [0.12, 0.35, 0], grip: [-0.2, 2.22, 0.06], aim: [-0.35, 0.72, -0.5] }),
+    strike: with_(saddle.strike, { hips: [0.03, 1.49, -0.08], chest: [0.42, 0.55, 0.2], head: [0.12, 0.1, 0.1], grip: [0.24, 1.58, 0.6], aim: [0.55, -0.42, 0.7], left: [0.3, 1.5, 0.12] }),
+  },
+};
+/** Fighting somebody on a horse from the ground, everything points up. */
+export const upward = (stance: Stance): Stance => with_(stance, {
+  grip: [stance.grip[0], stance.grip[1] + 0.14, stance.grip[2] - 0.06], aim: [stance.aim[0], stance.aim[1] + 0.62 * Math.max(0, stance.aim[2]), stance.aim[2]], head: [stance.head[0] - 0.3, stance.head[1], stance.head[2]],
+});

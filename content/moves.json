@@ -247,8 +247,8 @@
       "act": "watch"
     },
     {
-      "text": "{a} went {to} with a lantern, to show the others that it was safe.",
-      "act": "lantern",
+      "text": "{a} went ahead {to}, to show the others that it was safe.",
+      "act": "watch",
       "role": [
         "pawn"
       ]
@@ -296,7 +296,7 @@
     "{a} was a long way ahead of the others. {s} called {a.him} back {to}."
   ],
   "pulls back": [
-    "{s} called {a} back {to}, closer to {k}."
+    "{s} called {a} back {to}, closer to {self}."
   ],
   "goes back to the dead": [
     "{a} went {to}, to the place where {q} had been killed. {s} wanted that ground back."
@@ -383,7 +383,7 @@
   ],
   "commander moves": [
     "{s} went {to}, to be nearer to the ones who were still fighting.",
-    "{s} moved {to}. It was no good staying where everyone expected {k} to be.",
+    "{s} moved {to}. It was no good staying where everyone expected {him} to be.",
     "{s} couldn't see enough from there, and went {to}.",
     "{s} didn't trust the quiet. {he} went {to}, and listened."
   ],

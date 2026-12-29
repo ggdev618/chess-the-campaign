@@ -3,14 +3,17 @@ import {
   BufferGeometry, Euler, Group, InstancedMesh, Matrix4, Mesh, MeshLambertNodeMaterial, Object3D, PlaneGeometry, Quaternion, Vector3,
   type Material, type Node, type Texture,
 } from 'three/webgpu';
-import { float, mix, normalMap, normalWorld, positionWorld, smoothstep, texture, transformNormalToView, vec3 } from 'three/tsl';
+import { attribute, float, mix, normalMap, normalWorld, output, positionLocal, positionWorld, sin, smoothstep, texture, transformNormalToView, uv, vec3, vec4 } from 'three/tsl';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { seeded } from '../random.ts';
+import { beat, light } from './light.ts';
 import { inked } from './material.ts';
 import { cut, dressed, ivyLeaf, leafy, mossy, scanned, toned, type Three } from './pieces.ts';
 import type { Scan, Scans, Surface } from './scans.ts';
 import { cloudsAt } from './noise.ts';
 import { loft } from './shape.ts';
+import { beyond, melting } from './sky.ts';
+import sheet from './trees.json' with { type: 'json' };
 
 export type Height = (x: number, z: number) => number;
 export interface Spot { at: Vector3; size: number }
@@ -139,16 +142,18 @@ export class Setting {
     kinds.forEach((scan, i) => this.many(scan.shape, material, share[i]!, shadows));
   }
   /** Loose clumps of leaves round each point. */
-  leaves(clumps: { at: Three; wide: number }[], each: number, color: Three, size = 0.11): void {
+  leaves(clumps: { at: Three; wide: number; flat?: 'x' | 'z' }[], each: number, color: Three, size = 0.11): void {
     const material = new MeshLambertNodeMaterial({ side: 2 });
     material.colorNode = vec3(...color).mul(cloudsAt(positionWorld as Node<'vec3'>, 0.6).b.mul(1.2).add(0.4));
     const stand = new Object3D();
     const places: Matrix4[] = [];
-    for (const { at, wide } of clumps) {
+    for (const { at, wide, flat } of clumps) {
       for (let i = 0; i < each; i++) {
         const way = new Vector3(this.between(-1, 1), this.between(-0.6, 0.6), this.between(-1, 1));
+        // What climbs a wall lies flat against it.
+        if (flat) way[flat] *= 0.13 / wide;
         stand.position.set(...at).addScaledVector(way, wide * this.random() ** 0.4);
-        stand.rotation.set(this.between(-1, 1), this.random() * 6.28, this.between(2, 4));
+        stand.rotation.set(this.between(-1, 1), flat ? (flat === 'x' ? Math.PI / 2 : 0) + this.between(-0.9, 0.9) : this.random() * 6.28, this.between(2, 4));
         stand.scale.setScalar(size * this.between(0.6, 1.4));
         stand.updateMatrix();
         places.push(stand.matrix.clone());
@@ -158,7 +163,7 @@ export class Setting {
   }
 
   /** The ground itself, near and far, made of one scanned surface. */
-  ground({ color, bumps }: Surface, tint: Three, { scale = 0.4, moss = 0, dark = 1, reach = 90 } = {}): Mesh {
+  ground({ color, bumps }: Surface, tint: Three, { scale = 0.4, moss = 0, dark = 1, reach = 90, own = false, melt = [28, 80] as [number, number] } = {}): Mesh {
     const shape = new PlaneGeometry(1, 1, 200, 200).rotateX(-Math.PI / 2);
     const at = shape.getAttribute('position');
     for (let i = 0; i < at.count; i++) {
@@ -172,20 +177,37 @@ export class Setting {
     // Two sizes laid over each other, so that the repeats don't show.
     const near = texture(color, place.mul(scale)).rgb;
     const wide = texture(color, place.yx.mul(scale * 0.31)).rgb;
-    const seen = near.mul(wide.mul(1.1).add(0.35)) as Node<'vec3'>;
+    const share = smoothstep(0.42, 0.58, cloudsAt(positionWorld as Node<'vec3'>, 0.05).g);
+    const seen = (own ? mix(near, wide, share) : near.mul(wide.mul(1.1).add(0.35))) as Node<'vec3'>;
     const patches = cloudsAt(positionWorld as Node<'vec3'>, 0.09).r.mul(1.1).add(0.45);
-    const earth = seen.pow(1.4).mul(vec3(...tint)).mul(patches).mul(dark) as Node<'vec3'>;
+    const earth = (own ? seen.mul(vec3(...tint)).mul(patches.mul(0.5).add(0.5)) : seen.pow(1.4).mul(vec3(...tint)).mul(patches)).mul(dark) as Node<'vec3'>;
     material.colorNode = moss ? mossy(earth, seen.g.oneMinus() as Node<'float'>, moss, 0.4) : earth;
     const lean = texture(bumps, place.mul(scale)).xy.mul(2).sub(1);
     material.normalNode = transformNormalToView(normalWorld.add(vec3(lean.x, 0, lean.y.negate()).mul(0.9)).normalize());
+    material.outputNode = vec4(mix(output.rgb, beyond(), melting(...melt).mul(light.outdoors)), 1);
     return this.add(shape, inked(material, 1), 6, false);
+  }
+
+  private readonly cards: BufferGeometry[] = [];
+  /** A whole tree, photographed from the side. For the distance. Kinds 0 to 2 are firs, and the others have leaves. `y` is the ground, if it isn't the usual. */
+  tree(kind: number, x: number, z: number, size = 1, y = this.height(x, z)): void {
+    const { left, wide, high, metres } = sheet.cards[kind]!;
+    const [h, w] = [metres * size, (metres * size * wide) / high];
+    const card = new PlaneGeometry(w, h).translate(0, h / 2, 0);
+    const uvs = card.getAttribute('uv');
+    const flip = this.random() < 0.5;
+    for (let i = 0; i < 4; i++) uvs.setXY(i, (left + (flip ? 1 - uvs.getX(i) : uvs.getX(i)) * wide) / sheet.width, uvs.getY(i) * (high / sheet.height) * 0.995 + 0.003);
+    // It faces the cameras, turned a little, and remembers whether it was flipped.
+    toned(card, [0.6, 0.62, 0.7, 0.62, 0.62, 1.05, 0.62][kind]! * this.between(0.85, 1.15) * (flip ? -1 : 1));
+    this.cards.push(card.rotateY(this.between(-0.3, 0.3)).translate(x, y - 0.08 * size, z));
   }
 
   /** Puts everything together. Nearest first, so that whatever is hidden behind costs nothing. */
   done(): Group {
-    for (const { scan, shapes } of this.piles.values()) this.add(mergeGeometries(shapes)!, scanned(scan.color, scan.bumps), /cliff|face/.test(scan.name) ? 5 : 3);
+    for (const { scan, shapes } of this.piles.values()) this.add(mergeGeometries(shapes)!, scanned(scan.color, scan.bumps, scan.own), /cliff|face/.test(scan.name) ? 5 : 3);
     if (this.stones.length) this.add(mergeGeometries(this.stones)!, dressed(this.scans.stone, this.look.moss, this.look.tint), 2);
     if (this.wood.length) this.add(mergeGeometries(this.wood)!, bark(this.scans.bark), 2);
+    if (this.cards.length) this.add(mergeGeometries(this.cards)!, treetops(this.scans.trees), 6);
     return this.group;
   }
 }
@@ -198,4 +220,19 @@ function bark({ color, bumps }: Surface): MeshLambertNodeMaterial {
   const bump = normalMap(texture(bumps), float(1.4) as never);
   material.normalNode = bump;
   return inked(material, 1);
+}
+
+function treetops({ color, bumps }: Surface): MeshLambertNodeMaterial {
+  const material = new MeshLambertNodeMaterial({ side: 2 });
+  // A little sharper than usual, or the leaves run together.
+  const seen = (texture(color) as unknown as { bias(n: number): { rgb: Node<'vec3'>; a: Node<'float'> } }).bias(-1.2);
+  const tone = attribute<'float'>('tone', 'float');
+  material.colorNode = seen.rgb.mul(tone.abs()).mul(vec3(2.0, 1.95, 1.65));
+  material.maskNode = seen.a.greaterThan(0.45);
+  // Which way each leaf faced, softened: light comes through leaves from every side.
+  const way = texture(bumps).rgb.mul(2).sub(1);
+  const facing = vec3(way.x.mul(tone.sign()), way.z, way.y.negate());
+  material.normalNode = transformNormalToView(mix(facing, vec3(0, 0.75, 0.65), 0.45).normalize());
+  material.positionNode = positionLocal.add(vec3(sin(beat.mul(0.8).add(positionLocal.x)).mul(uv().y.pow(2)).mul(0.05), 0, 0));
+  return inked(material, 0);
 }

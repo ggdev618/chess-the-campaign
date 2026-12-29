@@ -1,23 +1,22 @@
-// A ruined gateway in a hillside, put together from scanned rocks and plants. Dark at the edges, light in the middle.
+// A ruined gateway in a hillside, put together from scanned rocks and plants.
 import {
-  BufferGeometry, DoubleSide, Euler, FrontSide, Group, InstancedMesh, Matrix4, Mesh, MeshBasicNodeMaterial, MeshLambertNodeMaterial,
-  Object3D, PlaneGeometry, Quaternion, Ray, Vector3, type Node, type Texture,
+  BufferGeometry, DoubleSide, Euler, FrontSide, Group, InstancedMesh, Matrix4, Mesh, MeshLambertNodeMaterial,
+  Object3D, Quaternion, Ray, Vector3, type Texture,
 } from 'three/webgpu';
-import { float, instanceIndex, length, mix, positionLocal, positionWorld, sin, smoothstep, vec3 } from 'three/tsl';
+import { float, instanceIndex, mix, positionLocal, sin, vec3 } from 'three/tsl';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { MeshBVH } from 'three-mesh-bvh';
 import { seeded } from '../random.ts';
 import { groundHeight } from './land.ts';
-import { light } from './light.ts';
 import { inked } from './material.ts';
-import { cut, dressed, ivyLeaf, leafy, scanned, toned, type Three } from './pieces.ts';
-import { cloudsAt } from './noise.ts';
+import { Masonry, round } from './masonry.ts';
+import { built, cut, dressed, ivyLeaf, leafy, scanned, toned, type Three } from './pieces.ts';
 import type { Scan, Scans } from './scans.ts';
 import { loft } from './shape.ts';
 
-/** How wide one paving stone is. The same size as a square of the board. */
-export const SQUARE = 1.5;
-export const PAVED = { left: -4, right: 4, near: 3, far: -2 };
+/** The paving is measured in these. */
+const SQUARE = 1.5;
+const PAVED = { left: -4, right: 4, near: 3, far: -2 };
 export const onPaving = (x: number, z: number, edge = 0) =>
   x > PAVED.left * SQUARE - edge && x < PAVED.right * SQUARE + edge && z < PAVED.near * SQUARE + edge && z > PAVED.far * SQUARE - edge;
 
@@ -28,14 +27,6 @@ const HALF = 1.6;
 const SPRING = 2.35;
 
 const block = (at: Three, size: Three, turn: Three = [0, 0, 0], tone = between(0.8, 1.1), worn = 1) => cut(random, at, size, turn, tone, worn);
-
-/** Moonlight comes down through a gap: strong on the doorway and whoever stands before it, faint toward the edges. */
-export function moonPool(): Node<'float'> {
-  const away = length(positionWorld.sub(vec3(-0.1, 1.3, -0.7)).mul(vec3(0.115, 0.125, 0.12)));
-  const branches = smoothstep(0.34, 0.56, cloudsAt(positionWorld as Node<'vec3'>, 0.1).g);
-  const pool = smoothstep(1.05, 0.28, away).mul(0.84).add(0.16).mul(mix(branches.mul(0.6).add(0.4), float(1), smoothstep(0.55, 0.25, away)));
-  return mix(pool, float(1), light.open) as Node<'float'>;
-}
 
 export function ruin(scans: Scans): Group {
   const group = new Group();
@@ -54,13 +45,13 @@ export function ruin(scans: Scans): Group {
   };
   const big = of.rock_moss_set_01;
   const small = of.rock_moss_set_02;
-  const [tall, round, flat, knob] = [of.namaqualand_boulder_03[0]!, of.namaqualand_boulder_04[0]!, of.namaqualand_boulder_05[0]!, of.namaqualand_boulder_06[0]!];
+  const [tall, smooth, flat, knob] = [of.namaqualand_boulder_03[0]!, of.namaqualand_boulder_04[0]!, of.namaqualand_boulder_05[0]!, of.namaqualand_boulder_06[0]!];
   const [cliff, face, shelf] = [of.namaqualand_cliff_01[0]!, of.rock_face_01[0]!, of.rock_face_02[0]!];
 
   // The hillside behind, then the great slabs that hang over the arch.
   rock(cliff, [-6.6, -0.6, -6.4], 1.25, [0, 0.35, 0], 0.7);
   rock(face, [7.6, -0.4, -6.3], 1.45, [0, -0.3, 0], 0.85);
-  rock(cliff, [1.5, 4.4, -8.2], 1.35, [0, 0.05, 0], 0.7);
+  rock(cliff, [1.5, 5.0, -8.2], 1.35, [0, 0.05, 0], 0.7);
   rock(face, [-6.2, 4.2, -7.6], 1.5, [0, 0.2, 0], 0.7);
   rock(shelf, [8.4, 4.4, -7.4], 2.1, [0, -0.35, 0], 0.8);
   rock(face, [6.6, 3.2, -6.0], [0.9, 0.7, 0.6], [0, -0.2, 0.1], 0.7);
@@ -71,12 +62,12 @@ export function ruin(scans: Scans): Group {
   rock(tall, [-1.9, 4.35, -4.7], [1.25, 0.95, 0.9], [0.1, 0.5, 0.06]);
   rock(big[1]!, [1.55, 4.2, -4.45], [1.25, 1.05, 0.85], [0.06, 1.35, -0.12]);
   rock(small[6]!, [0.0, 4.02, -3.95], [0.9, 0.55, 0.7], [0, 0.2, 0.03]);
-  rock(round, [4.5, 3.75, -4.7], [1.35, 0.9, 1.1], [0.05, -0.4, 0.05]);
+  rock(smooth, [4.5, 3.75, -4.7], [1.35, 0.9, 1.1], [0.05, -0.4, 0.05]);
   rock(big[4]!, [-4.6, 3.5, -4.9], 1.35, [0, 1.2, 0.1]);
   // On the left a leaning rock keeps the light off, and catches the lantern instead.
   rock(big[3]!, [-3.95, -0.35, -3.25], [1.35, 1.75, 1.3], [0, 0.5, 0.05], 0.95);
   rock(big[0]!, [-6.0, -0.3, -2.6], 1.15, [0, 0.9, 0]);
-  rock(round, [6.0, -0.3, -3.5], 1.15, [0, 2.2, 0]);
+  rock(smooth, [6.0, -0.3, -3.5], 1.15, [0, 2.2, 0]);
   rock(big[2]!, [4.85, -0.25, -2.75], 0.75, [0, 0.5, 0]);
   rock(small[1]!, [-2.75, -0.08, -2.95], 0.75, [0, 0.7, 0]);
   rock(small[3]!, [-3.6, -0.08, -2.1], 0.7, [0, 2.1, 0]);
@@ -144,13 +135,18 @@ export function ruin(scans: Scans): Group {
       x += wide;
     }
   }
-  // Paving: one stone to a square, light and dark by turns.
-  for (let i = PAVED.left; i < PAVED.right; i++) {
-    for (let j = PAVED.far; j < PAVED.near; j++) {
-      const [x, z] = [(i + 0.5) * SQUARE, (j + 0.5) * SQUARE];
-      put([x + between(-0.015, 0.015), groundHeight(x, z) - 0.06 + between(-0.02, 0.012), z + between(-0.015, 0.015)], [SQUARE * between(0.95, 0.985), 0.26, SQUARE * between(0.95, 0.985)],
-        [between(-0.014, 0.014), between(-0.02, 0.02), between(-0.014, 0.014)], (i + j) % 2 ? between(0.95, 1.08) : between(0.24, 0.3), 1.5);
+  // Paving: old flat stones of every size, with gaps where some have gone.
+  for (let z = PAVED.far * SQUARE; z < PAVED.near * SQUARE - 0.3;) {
+    const deep = Math.min(between(0.75, 1.3), PAVED.near * SQUARE - z);
+    for (let x = PAVED.left * SQUARE + between(-0.5, 0.1); x < PAVED.right * SQUARE;) {
+      const wide = between(0.8, 1.9);
+      const [cx, cz] = [x + wide / 2, z + deep / 2];
+      const edge = Math.max(Math.abs(cx) / 6, Math.abs(cz - 0.75) / 3.8);
+      if (random() > edge ** 4 * 0.7) put([cx, groundHeight(cx, cz) - 0.06 + between(-0.02, 0.012), cz], [wide - between(0.03, 0.07), 0.26, deep - between(0.03, 0.07)],
+        [between(-0.014, 0.014), between(-0.035, 0.035), between(-0.014, 0.014)], between(0.72, 1.02), 1.5);
+      x += wide;
     }
+    z += deep;
   }
   // A broken column, fluted.
   const flutes = (turn: number) => -0.016 * Math.abs(Math.sin(turn * Math.PI * 16)) ** 0.6;
@@ -172,10 +168,12 @@ export function ruin(scans: Scans): Group {
   for (const { scan, shapes } of piles.values()) show(mergeGeometries(shapes)!, scanned(scan.color, scan.bumps), /cliff|face|drone/.test(scan.name) ? 5 : 3);
   show(mergeGeometries(blocks)!, dressed(scans.stone), 1);
 
-  // Nothing at all inside. This is what the figure stands out against.
-  const nothing = new Mesh(new PlaneGeometry(6, 4.6).translate(0, 2.2, BACK - 0.7), inked(new MeshBasicNodeMaterial({ color: 0x000000, fog: false }), 0));
-  nothing.renderOrder = 2;
-  group.add(nothing);
+  // Inside, a way through the hill, with daylight at the end of it.
+  const inside = new Masonry(seeded(5));
+  inside.wall('wall', 4.6, 5, 6.4, [[round(1.62, 2.3), 2.3, 0]], [-2.3, -0.1, BACK - 0.5], 0, 0.8);
+  inside.block('trim', [0, 0.12, BACK - 3.4, 3.5, 0.3, 7.2], [0, 0, 0], 0.7, 0);
+  const inner = built(scans.rubble, { scale: 0.34, tint: [0.62, 0.62, 0.6], stain: 0.5 });
+  inside.done(group, { wall: inner, trim: inner, roof: inner, tiles: inner, wood: inner, plaster: inner, glass: inner, iron: inner, gold: inner });
 
   // Plants.
   const outline = mergeGeometries(solid.map((shape) => new BufferGeometry().setIndex(shape.getIndex()).setAttribute('position', shape.getAttribute('position'))))!;

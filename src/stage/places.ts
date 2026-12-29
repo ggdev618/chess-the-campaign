@@ -1,20 +1,23 @@
 // The places where scenes happen, one for each part of the field that the story can name.
 // In each, people stand near the middle, the camera looks from +z, and everything worth seeing is behind them.
-import { ConeGeometry, CylinderGeometry, Group, InstancedMesh, Mesh, MeshBasicNodeMaterial, Object3D, PlaneGeometry, SphereGeometry, type Node } from 'three/webgpu';
-import {
-  cameraPosition, color, float, instanceIndex, mix, mx_fractal_noise_float, mx_noise_float, positionLocal, positionWorld, sin, smoothstep, uv, vec2, vec3,
-} from 'three/tsl';
-import { fire } from './fire.ts';
+import { CylinderGeometry, Group, InstancedMesh, Mesh, Object3D, PlaneGeometry, SphereGeometry, TorusGeometry } from 'three/webgpu';
+import { mx_noise_float, positionLocal, sin, uv, vec2, vec3 } from 'three/tsl';
+import { coals, fire, smoke } from './fire.ts';
 import { clothesOf } from './gear.ts';
-import { castle, grass, ground, groundHeight, hills, sky, wheat } from './land.ts';
-import { beat, light, type MoodName } from './light.ts';
-import { cloth, inked } from './material.ts';
-import { palace } from './palace.ts';
+import { grass, ground, groundHeight, wheat } from './land.ts';
+import { beat, type MoodName } from './light.ts';
+import { cloth } from './material.ts';
+import { lancet, Masonry, round } from './masonry.ts';
+import { farPalace, palace } from './palace.ts';
+import { built, covered } from './pieces.ts';
 import { onPaving, ruin } from './ruin.ts';
 import type { Scans } from './scans.ts';
 import { Setting, type Height } from './setting.ts';
 import { loft } from './shape.ts';
 import type { View } from './shots.ts';
+import { sky } from './sky.ts';
+import { Tents } from './tents.ts';
+import { water } from './water.ts';
 
 export interface Place {
   all: Group;
@@ -41,9 +44,11 @@ const smooth = (a: number, b: number, x: number) => {
 function gate(scans: Scans): Place {
   const all = new Group();
   const clear = (x: number, z: number, chance: number) => !onPaving(x, z, 0.02) && !(Math.abs(x) < 2.8 && z < 0 && z > -4.4) && chance > 0.1;
-  all.add(sky(), ground(), hills(), grass({ count: 60_000, reach: 26, size: 0.62, where: clear }), ruin(scans));
+  const s = new Setting(scans, 12, groundHeight);
+  for (const [kind, x, z, size] of [[3, -11, -8, 1.1], [5, -8.5, -10, 1.2], [6, -15, -14, 1], [4, 11.5, -9, 1.2], [3, 15, -12, 1.2], [0, 19, -20, 1], [1, 16.5, -19, 1.1], [0, -21, -22, 1], [6, 22, -16, 0.9], [2, -18, -19, 1]] as const) s.tree(kind, x, z, size);
+  all.add(sky(), ground(), grass({ count: 60_000, reach: 26, size: 0.62, where: clear }), ruin(scans), s.done());
   return {
-    all, mood: 'night', lantern: [1.5, -1.55], back: -2.2,
+    all, mood: 'gate', lantern: [1.5, -1.55], back: -2.2,
     wide: [{ from: [4, 2.6, 16], at: [0, 2.7, -3], fov: 40 }, { from: [-6, 1.2, 12], at: [0.4, 2.6, -3], fov: 42 }],
     floor: (x, z) => groundHeight(x, z) + 0.07 + (Math.abs(x) < 2.4 ? (z < -3.1 ? 0.29 : z < -2.55 ? 0.12 : 0) : 0),
   };
@@ -55,16 +60,20 @@ function woods(scans: Scans): Place {
     + 0.75 * smooth(2.4, 6, Math.abs(x)) + 0.5 * smooth(-2.6, -7, z) + 0.25 * Math.sin(x * 0.5 + z * 0.3) * smooth(3, 9, Math.hypot(x, z));
   const s = new Setting(scans, 402, height);
   const { of } = scans;
-  s.ground(scans.leaves, [1.15, 1.0, 0.78], { scale: 0.42, moss: 0.45 });
+  s.ground(scans.leaves, [1.25, 1.02, 0.76], { scale: 0.42, moss: 0.4, melt: [24, 46] });
   // Three great trees behind, then smaller ones going away into the mist.
-  s.trunk(-2.7, -3.3, 0.62, 11, [0.02, -0.02]);
-  s.trunk(2.95, -4.0, 0.7, 11, [-0.03, 0]);
-  s.trunk(0.55, -7.2, 0.5, 11);
-  for (const [x, z, thick] of [[-5.2, -1.6, 0.5], [5.4, -1.9, 0.46], [-1.5, -9.8, 0.42], [-4.9, -7.4, 0.46], [4.9, -8, 0.48], [2.3, -11.6, 0.4], [-7.8, -4.8, 0.5], [7.9, -5.4, 0.52]] as const) s.trunk(x, z, thick);
-  for (let i = 0; i < 46; i++) {
-    const [x, z] = [s.between(-19, 19), s.between(-28, -11)];
-    s.trunk(x, z, s.between(0.16, 0.4), 13);
+  s.trunk(-2.7, -3.3, 0.62, 17, [0.02, -0.02]);
+  s.trunk(2.95, -4.0, 0.7, 17, [-0.03, 0]);
+  s.trunk(0.55, -7.2, 0.5, 17);
+  for (const [x, z, thick] of [[-5.2, -1.6, 0.5], [5.4, -1.9, 0.46], [-1.5, -9.8, 0.42], [-4.9, -7.4, 0.46], [4.9, -8, 0.48], [2.3, -11.6, 0.4], [-7.8, -4.8, 0.5], [7.9, -5.4, 0.52]] as const) s.trunk(x, z, thick, 16);
+  for (let i = 0; i < 12; i++) s.trunk(s.between(-14, 14), s.between(-17, -11), s.between(0.18, 0.36), 17);
+  // Whole trees behind them, and between them.
+  for (let i = 0; i < 44; i++) {
+    const [x, z] = [s.between(-24, 24), s.between(-30, -9)];
+    const kind = [0, 1, 2, 6, 6, 3, 5][Math.floor(s.random() * 7)]!;
+    s.tree(kind, x, z, s.between(0.8, 1.25));
   }
+  for (const [kind, x, z, size] of [[5, -9.5, -6.5, 0.8], [5, 9.8, -7.4, 0.9], [3, -12, -9, 0.8], [5, 1.8, -10.4, 0.7], [3, 13, -10, 0.9]] as const) s.tree(kind, x, z, size);
   // Bare limbs crossing above.
   s.limb([-2.6, 3.3, -3.3], [-0.3, 4.1, -2.6], 0.13, 0.35);
   s.limb([2.85, 3.0, -4.0], [0.6, 3.5, -3.5], 0.14, 0.4);
@@ -103,29 +112,13 @@ function river(scans: Scans): Place {
   };
   const s = new Setting(scans, 95, height);
   const { of } = scans;
-  s.ground(scans.pebbles, [0.62, 0.62, 0.66], { scale: 0.5, moss: 0.55 });
-  const water = new MeshBasicNodeMaterial();
-  const at = positionWorld.xz;
-  const eye = positionWorld.sub(cameraPosition);
-  const away = eye.length();
-  // Long ripples, going down the river.
-  const ripple = (stretch: Node<'vec2'>, speed: number) => mx_noise_float(vec3(at.mul(stretch).add(vec2(beat.mul(speed), 0)), beat.mul(0.3)));
-  const swell = ripple(vec2(0.55, 1.9) as Node<'vec2'>, 0.35).mul(0.65).add(ripple(vec2(1.7, 5.5) as Node<'vec2'>, 0.6).mul(0.4)) as Node<'float'>;
-  const flat = smoothstep(2, 24, away);
-  const mirror = mix(light.skyHigh.mul(0.35), light.glow.mul(0.55), flat.mul(0.8).add(swell.mul(0.35)).clamp(0, 1));
-  // The far bank stands in the water as a dark band, and the moon as a broken path.
-  const bank = smoothstep(-8, -17, positionWorld.z).mul(0.75);
-  const path = smoothstep(2.6, 0, positionWorld.x.sub(positionWorld.z.mul(0.16)).add(2.1).abs().div(away.mul(0.09).add(0.35)));
-  const glints = smoothstep(0.1, 0.3, swell).mul(path);
-  const foam = smoothstep(0.32, 0.5, mx_fractal_noise_float(vec3(at.mul(vec2(1.4, 3.2)).add(vec2(beat.mul(0.7), 0)), beat.mul(0.2)), 3)).mul(0.12);
-  water.colorNode = mirror.mul(bank.oneMinus()).add(light.sun.mul(glints).mul(2.2)).add(light.cloudLit.mul(foam));
-  s.add(new PlaneGeometry(120, 60).rotateX(-Math.PI / 2).translate(0, -0.06, -29.5), inked(water, 0), 7, false);
-  const [cliff, face] = [of.namaqualand_cliff_01[0]!, of.rock_face_01[0]!];
-  // The far side.
-  s.rock(cliff, [-13, -0.6, -25], 2.5, [0, 0.4, 0], 0.7);
-  s.rock(face, [1, -0.6, -29], 2.6, [0, 0.1, 0], 0.7);
-  s.rock(cliff, [14, -0.4, -26], 2.2, [0, -0.3, 0], 0.7);
-  for (let i = 0; i < 34; i++) s.trunk(s.between(-26, 26), s.between(-36, -25), s.between(0.18, 0.36), 10);
+  s.ground(scans.pebbles, [1.05, 1.0, 0.92], { scale: 0.5, moss: 0.4, melt: [34, 60] });
+  s.add(new PlaneGeometry(120, 60).rotateX(-Math.PI / 2).translate(0, -0.06, -29.5), water(), 7, false);
+  // The far side: a low bank with trees and bushes along it, and a few rocks.
+  s.rock(of.namaqualand_cliff_01[0]!, [-15, -0.9, -25.5], [1.5, 0.7, 1.2], [0, 0.4, 0], 0.8);
+  s.rock(of.rock_face_01[0]!, [15.5, -0.9, -26], [1.6, 0.6, 1.2], [0, -0.3, 0], 0.8);
+  for (let i = 0; i < 26; i++) s.tree([3, 4, 5, 6, 3, 5][i % 6]!, -28 + i * 2.25 + s.between(-0.8, 0.8), s.between(-34, -27), s.between(0.75, 1.25));
+  for (let i = 0; i < 18; i++) s.tree(i % 3 ? 5 : 4, -25 + i * 2.9 + s.between(-1, 1), s.between(-26, -24.5), s.between(0.35, 0.6));
   // Boulders in the water and along the edge.
   const big = of.rock_moss_set_01;
   s.rock(big[3]!, [-3.7, 0.0, -2.9], [1.25, 1.5, 1.2], [0, 0.5, 0], 0.95);
@@ -143,7 +136,7 @@ function river(scans: Scans): Place {
   s.plants(of.grass_medium_01.filter((g) => /large|mid|small/.test(g.name)), [3.0, 3.8, 1.3], 0.07, s.scatter(900, [-9, 9, -2, 5], [0.8, 1.7], (x, z) => (Math.abs(x) > 2.6 || z > 2.6) && z > edge(x) + 0.2 && Math.sin(x * 2.1 + z * 1.4) > -0.3));
   s.plants(of.nettle_plant.filter((g) => !/small_b/.test(g.name)), [2.2, 3, 1], 0.07, s.scatter(40, [-7, 7, -1.6, 2.4], [1.6, 2.8], (x) => Math.abs(x) > 3.2));
   const all = s.done();
-  all.add(sky(), hills());
+  all.add(sky());
   return { all, mood: 'river', lantern: [1.55, -1.25], back: -1.3, wide: [{ from: [0, 3.4, 14], at: [0, 1.5, -10], fov: 42 }, { from: [7, 1.7, 9], at: [-3, 1.6, -9], fov: 42 }], floor: (x, z) => height(x, z) + 0.01 };
 }
 
@@ -162,23 +155,17 @@ function field(scans: Scans): Place {
   s.stone([4.55, 0.18, -2.0], [2.0, 0.5, 0.75], [0.03, 0.5, 0.05], 0.9, 1.8);
   s.rock(of.rock_moss_set_02[1]!, [-3.5, -0.1, -1.6], 0.75, [0, 0.7, 0]);
   s.rock(of.rock_moss_set_02[3]!, [2.3, -0.1, -2.6], 0.6, [0, 2, 0]);
-  // One dead tree.
-  s.trunk(-7.2, -10.5, 0.42, 5.6, [0.1, 0]);
-  const top = (y: number): [number, number, number] => [-7.2 + 0.1 * y, y + groundHeight(-7.2, -10.5), -10.5];
-  for (const [y, x, up, z] of [[2.6, -2.2, 2.0, 0.6], [3.4, 2.4, 1.6, 0.3], [4.2, -1.6, 2.1, -0.4], [4.8, 1.5, 1.9, 0.5], [3.0, 1.2, 2.2, -1.2], [5.2, -0.6, 1.7, 0.2]] as const) {
-    const from = top(y);
-    s.limb(from, [from[0] + x, from[1] + up, from[2] + z], 0.13, 0.2);
-    s.limb([from[0] + x * 0.55, from[1] + up * 0.6 + 0.18, from[2] + z * 0.5], [from[0] + x * 1.1, from[1] + up * 0.7 + 0.5, from[2] + z * 1.7], 0.05, 0.1);
-  }
+  // Two old trees at the edge of the field.
+  s.tree(5, -8.2, -12, 1.15);
+  s.tree(4, 11.5, -15, 1.1);
   s.plants(of.weed_plant_02, [2.3, 2.6, 1], 0.03, s.scatter(26, [-4, 4, -2, 2], [0.7, 1.2], (x, z) => !trodden(x * 1.25, z)));
-  s.ground(scans.leaves, [1.5, 1.12, 0.62], { scale: 0.5 });
+  s.ground(scans.path, [0.95, 0.82, 0.62], { scale: 0.4, own: true });
   s.plants(of.grass_medium_01.filter((g) => /large|mid|small/.test(g.name)), [6.5, 4.6, 1.7], 0.06, s.scatter(1100, [-4.5, 4.5, -2.2, 5], [0.5, 1.1], (x, z) => s.random() < (trodden(x, z) ? 0.3 : 1)));
   const all = s.done();
-  const far = castle();
-  far.position.set(-74, 8, -260);
-  far.scale.setScalar(1.1);
+  const far = farPalace(scans);
+  far.position.set(-88, 4, -290);
   all.add(
-    sky(), hills(), far,
+    sky(), far,
     wheat({ count: 7_500, reach: 13, where: open }),
     // Farther off, stalks without the ears are enough.
     grass({ count: 60_000, reach: 40, size: 1.75, where: (x, z) => open(x, z) && z < 3 }),
@@ -191,12 +178,19 @@ function camp(scans: Scans): Place {
   const height: Height = (x, z) => 0.05 * Math.sin(x * 0.9 + 2) * Math.cos(z * 1.1) + 0.5 * smooth(3.4, 7.5, Math.abs(x)) + 0.35 * smooth(-3, -7, z);
   const s = new Setting(scans, 1666, height);
   const { of } = scans;
-  s.ground(scans.burnt, [0.6, 0.56, 0.56], { scale: 0.38 });
-  const [cliff, face, shelf] = [of.namaqualand_cliff_01[0]!, of.rock_face_01[0]!, of.rock_face_02[0]!];
-  s.rock(cliff, [-8.5, -0.5, -9.5], 1.9, [0, 0.4, 0], 0.55);
-  s.rock(face, [8.8, -0.5, -9.8], 2.0, [0, -0.35, 0], 0.55);
-  s.rock(shelf, [0.6, -0.6, -13.5], [2.6, 1.7, 2], [0, 0, 0], 0.5);
-  s.rock(cliff, [-1, 3.4, -16], 2.0, [0, 0.1, 0], 0.45);
+  s.ground(scans.path, [0.7, 0.68, 0.6], { scale: 0.3, own: true, melt: [30, 60] });
+  const tents = new Tents(scans, [0.19, 0.035, 0.025]);
+  const at = (x: number, z: number): [number, number, number] => [x, height(x, z) - 0.05, z];
+  tents.pavilion(...at(-4.3, -6.8), 1.75, 4.1, 0.35);
+  tents.pavilion(...at(5.0, -7.2), 1.6, 3.8, -0.4);
+  tents.pavilion(...at(0.9, -11.5), 2.1, 4.9, 0);
+  tents.pavilion(...at(-9.6, -11), 1.7, 3.9, 0.6);
+  tents.pavilion(...at(10.6, -12.5), 1.7, 4, -0.6);
+  for (const [x, z, turn] of [[-7.6, -5.4, 1.1], [8.4, -5.6, -1.0], [-2.2, -9.4, 0.9], [3.6, -9.8, -1.2], [-6, -13.5, 1.0], [6.6, -14.5, -0.8], [-13.5, -8, 1.2], [14, -8.5, -1.2], [-1.5, -16.5, 0], [-12, -17, 0.3], [12, -18, -0.3]] as const) tents.ridge(...at(x, z), 1.15, 2.7, 1.95, turn);
+  for (let i = 0; i < 30; i++) { const x = s.between(-32, 32); s.tree(Math.floor(s.random() * 3), x, s.between(-40, -22) + Math.abs(x) * 0.25, s.between(0.8, 1.2)); }
+  for (const [kind, x, z, size] of [[0, -15.5, -12, 0.9], [1, 17, -11, 1], [2, -18, -9, 0.9]] as const) s.tree(kind, x, z, size);
+  // Barrels, boxes, and spears stood together.
+  for (const [name, x, y, z, size, turn] of [['wine_barrel_01', -5.5, 0, -4.6, 1, 1], ['wine_barrel_01', -4.8, 0, -4.5, 1, 2], ['wooden_crate_01', 4.6, 0, -4.7, 1.4, 0.3], ['wooden_crate_01', 4.7, 0.48, -4.7, 1.2, 0.1], ['wooden_crate_01', 5.6, 0, -4.9, 1.3, 1.3], ['wine_barrel_01', 6.3, 0, -4.6, 1, 1], ['wicker_basket_01', -3.9, 0, -4.4, 1.8, 1], ['wooden_bucket_01', 1.5, 0, -2.6, 1.1, 1]] as const) s.rock(of[name][0]!, [x, y, z], size, [0, turn, 0], 0.95);
   // Stakes, sharpened and leaning out, with a way through them.
   for (let i = 0; i < 46; i++) {
     const x = -7.4 + i * 0.33 + s.between(-0.07, 0.07);
@@ -221,11 +215,12 @@ function camp(scans: Scans): Place {
     }
   }
   for (const [x, z, size] of [[-3.6, -2.0, 0.8], [4.3, -1.7, 0.9], [-4.4, 1.4, 0.9], [4.2, 1.9, 0.7], [-2.2, -3.0, 0.5]] as const) s.rock(of.rock_moss_set_02[Math.floor(s.random() * 7)]!, [x, -0.1, z], size, [0, s.random() * 6, 0], 0.5);
-  s.plants(of.shrub_04, [0.5, 0.42, 0.36], 0.05, s.scatter(26, [-7, 7, -3, 3.5], [1.0, 1.9], (x) => Math.abs(x) > 3.2));
+  s.plants(of.grass_medium_01.filter((g) => /large|mid|small/.test(g.name)), [2.8, 3.1, 1.3], 0.06, s.scatter(1500, [-12, 12, -16, 4.5], [0.6, 1.4], (x, z) => (Math.abs(x) > 3 || z < -4) && Math.sin(x * 1.7 + z * 1.3) > -0.2));
+  s.plants(of.weed_plant_02, [1.8, 2.3, 0.9], 0.03, s.scatter(90, [-8, 8, -6, 3.5], [0.6, 1.1], (x) => Math.abs(x) > 3));
   const all = s.done();
-  all.add(sky(), hills());
-  // Two long banners the colour of ash.
-  const banner = cloth(clothesOf(true).color, { worn: 0.5 });
+  all.add(sky());
+  // Two long banners.
+  const banner = cloth([0.13, 0.02, 0.014], { worn: 0.3 });
   const loose = uv().y.oneMinus();
   banner.positionNode = positionLocal.add(vec3(sin(beat.mul(1.1).add(loose.mul(3))).mul(0.07), 0, sin(beat.mul(1.7).add(loose.mul(5)).add(uv().x.mul(2))).mul(0.09)).mul(loose));
   banner.maskNode = uv().y.greaterThan(mx_noise_float(vec2(uv().x.mul(9), 3)).mul(0.09).add(0.09));
@@ -237,7 +232,7 @@ function camp(scans: Scans): Place {
     for (const part of [pole, bar, flag]) part.castShadow = part.receiveShadow = true;
     all.add(pole, bar, flag);
   }
-  all.add(fire(px, height(px, pz) + 0.5, pz));
+  all.add(tents.group, fire(px, height(px, pz) + 0.55, pz, 0.85));
   return { all, mood: 'camp', lane: 3.1, lantern: [px, pz], fire: true, back: -2, wide: [{ from: [3, 2.8, 14], at: [0, 2.2, -5], fov: 40 }, { from: [-5.5, 1.1, 10.5], at: [0.4, 2.3, -4], fov: 42 }], floor: height };
 }
 
@@ -246,64 +241,65 @@ function village(scans: Scans): Place {
   const height: Height = (x, z) => 0.05 * Math.sin(x * 0.8 + 1) * Math.cos(z * 0.9) + 0.22 * smooth(2.6, 4.2, Math.abs(x)) - 0.03 * smooth(1.5, 0, Math.abs(x));
   const s = new Setting(scans, 613, height);
   const { of } = scans;
-  s.ground(scans.burnt, [0.95, 0.86, 0.84], { scale: 0.36 });
+  s.ground(scans.path, [0.74, 0.72, 0.66], { scale: 0.3, own: true, melt: [30, 60] });
+  const m = new Masonry(s.random);
   const embers: [number, number, number, number][] = [];
-  /** `way` is the side of the street that it looks onto. */
-  const house = (x: number, z: number, way: 1 | -1, wide: number, deep: number, fine: number) => {
+  const smoking: [number, number, number, number][] = [];
+  /** `way` is the side of the street that it looks onto. What burned is the roof and the floors. The walls stand, more or less. */
+  const house = (x: number, z: number, way: 1 | -1, wide: number, deep: number) => {
     const [front, rear] = [x, x - way * deep];
     const [near, far] = [z + wide / 2, z - wide / 2];
-    const tall = s.between(2.4, 3);
-    const post = (px: number, pz: number, high: number) => s.limb([px, height(px, pz) - 0.2, pz], [px + s.between(-0.12, 0.12), height(px, pz) + high, pz + s.between(-0.1, 0.1)], 0.13, 0, 0.25);
-    for (const [px, pz] of [[front, near], [front, far], [rear, near], [rear, far], [front, z + 0.55], [front, z - 0.55]] as const) post(px, pz, s.between(tall * 0.6, tall * 1.05));
-    // Beams, and what is left of the roof.
-    s.limb([front, tall + 0.2, near + 0.2], [front, tall + 0.05, far - 0.2], 0.11, 0, 0.3);
-    s.limb([front, 2.05, z + 0.62], [front, 2.05, z - 0.62], 0.1, 0, 0.2);
-    for (let i = 0; i < 3; i++) {
-      const at = far + (wide * (i + 0.4)) / 3;
-      s.limb([front, tall + 0.1, at], [front - way * deep * s.between(0.4, 0.55), tall + s.between(0.9, 1.7), at + s.between(-0.2, 0.2)], 0.085, 0, 0.4);
+    const ground = height(x, z) - 0.15;
+    const tall = s.between(2.7, 3.1);
+    const turn = (way * Math.PI) / 2;
+    const door = round(0.52, 1.6);
+    const light = lancet(0.34, 1.0);
+    // The front, with a door and two windows, then the two ends, then the back.
+    const opening = wide / 2 + s.between(-0.2, 0.2);
+    m.ruined('wall', wide, [tall * s.between(0.7, 1), tall, tall * 0.98, tall * s.between(0.5, 1), tall * s.between(0.4, 0.8)], 0.42, [[door, opening, 0.12], [light, opening - 1.2, 1.15], [light, opening + 1.15, 1.15]], [front, ground, way > 0 ? near : far], turn, s.between(0.85, 1.05));
+    const peak = tall + deep * 0.52;
+    m.ruined('wall', deep, [tall, peak * 0.86, peak * s.between(0.75, 1.1), peak * s.between(0.5, 0.85), tall * s.between(0.4, 1)], 0.42, [[light, deep / 2, 1.3]], [Math.min(front, rear), ground, near], 0, 0.95);
+    m.ruined('wall', deep, [tall * 0.8, peak * 0.8, peak, peak * 0.8, tall], 0.42, [], [Math.min(front, rear), ground, far + 0.42], 0, 0.8);
+    m.ruined('wall', wide, [tall * 0.8, tall * 0.5, tall * 0.9], 0.42, [[light, wide / 2, 1.15]], [rear + way * 0.42, ground, way > 0 ? near : far], turn, 0.75);
+    for (const by of [-0.62, 0.62]) for (let i = 0; i < 4; i++) m.block('trim', [front + way * 0.02, ground + 0.4 + i * 0.44, (way > 0 ? near - opening : far + opening) + by, 0.16, 0.42, i % 2 ? 0.2 : 0.3], [0, 0, 0], s.between(0.85, 1.05));
+    m.block('trim', [front + way * 0.02, ground + 2.28, way > 0 ? near - opening : far + opening, 0.17, 0.2, 1.5]);
+    // Rafters, black, some of them fallen in, and what is left of the tiles.
+    const middle = (front + rear) / 2;
+    for (let i = 0; i < 6; i++) {
+      const at = far + 0.4 + ((wide - 0.8) * i) / 5;
+      const sound = s.random() < 0.62;
+      if (sound) { m.beam('wood', [front, tall - 0.1, at], [middle, peak + s.between(-0.1, 0.05), at + s.between(-0.12, 0.12)], 0.13, 0.13, s.between(0.12, 0.3)); }
+      if (sound && s.random() < 0.75) m.beam('wood', [rear, tall - 0.2, at], [middle, peak, at], 0.13, 0.13, s.between(0.12, 0.25));
+      else m.beam('wood', [middle + s.between(-0.8, 0.8), ground, at], [front - way * s.between(0.2, 0.9), tall * s.between(0.6, 1), at + s.between(-0.7, 0.7)], 0.13, 0.13, 0.14);
     }
-    s.limb([front - way * 0.5, 0.2, far + 0.5], [rear, s.between(1.2, 2.2), near - 0.4], 0.1, 0, 0.5);
-    // The foot of the walls, broken off at different heights.
-    const row = (from: [number, number], to: [number, number]) => {
-      const long = Math.hypot(to[0] - from[0], to[1] - from[1]);
-      const count = Math.max(2, Math.round(long / 0.62));
-      for (let i = 0; i < count; i++) {
-        const k = (i + 0.5) / count;
-        const [px, pz] = [from[0] + (to[0] - from[0]) * k, from[1] + (to[1] - from[1]) * k];
-        for (let up = 0; up < 1 + Math.floor(s.random() * 3.6); up++) s.stone([px, 0.2 + up * 0.38, pz], from[0] === to[0] ? [0.42, 0.4, long / count + 0.04] : [long / count + 0.04, 0.4, 0.42], [s.between(-0.03, 0.03), s.between(-0.05, 0.05), s.between(-0.03, 0.03)], s.between(0.4, 0.75), 1.6, fine);
-      }
-    };
-    row([front, near], [front, z + 0.7]);
-    row([front, z - 0.7], [front, far]);
-    row([front, far], [rear, far]);
-    // The chimney is what stays.
-    const [cx, cz] = [rear + way * 0.7, z - wide * 0.18];
-    const high = s.between(4.6, 6.4);
-    for (let y = 0.25; y < high; y += 0.46) {
-      const share = y / high;
-      const thick = 1.25 - 0.55 * smooth(0.25, 0.5, share);
-      s.stone([cx + s.between(-0.04, 0.04), y, cz], [thick, 0.48, thick * 0.85], [0, s.between(-0.08, 0.08), 0], s.between(0.42, 0.72), 1.7, fine);
-    }
-    for (let i = 0; i < 4; i++) embers.push([s.between(Math.min(front, rear), Math.max(front, rear)) - way * 0.4, 0.05, s.between(far, near), s.between(0.12, 0.3)]);
+    m.beam('wood', [middle, peak, far + 0.2], [middle, peak - s.between(0, 0.3), near - s.between(0.2, 1.4)], 0.15, 0.15, 0.16);
+    if (s.random() < 0.55) m.lean('tiles', way > 0 ? [-(z - 0.05), -(far + 0.1)] : [far + 0.1, z - 0.05], [0, deep / 2 + 0.3], peak + 0.12, tall - 0.15, { at: [middle, 0, 0], by: turn });
+    // The chimney is what stays whole.
+    const [cx, cz] = [rear + way * 0.35, z + wide * 0.18];
+    m.block('wall', [cx, 1.4, cz, 1.1, 2.8, 1.3], [0, 0, 0], 0.8, 0.05); m.block('wall', [cx, peak * 0.5 + 1.6, cz, 0.72, peak + 0.4, 0.78], [0, 0, 0], 0.85, 0.04); m.block('trim', [cx, peak + 1.75, cz, 0.9, 0.16, 0.96]);
+    for (let i = 0; i < 16; i++) m.block(i % 3 ? 'wall' : 'tiles', [front + way * s.between(-0.6, 0.9), ground + s.between(0.1, 0.24), s.between(far, near), s.between(0.14, 0.42), s.between(0.12, 0.26), s.between(0.14, 0.36)], [s.between(-0.5, 0.5), s.random() * 3, s.between(-0.5, 0.5)], s.between(0.6, 1));
+    for (let i = 0; i < 3; i++) embers.push([s.between(Math.min(front, rear) + 0.5, Math.max(front, rear) - 0.5), 0.05, s.between(far + 0.4, near - 0.4), s.between(0.12, 0.3)]);
+    if (s.random() < 0.6) smoking.push([middle, 0.8, z, s.between(9, 14)]);
   };
-  house(-3.5, -3.2, 1, 3.6, 3.6, 14);
-  house(3.6, -4.2, -1, 3.8, 3.8, 14);
-  house(-3.8, -9.2, 1, 4.2, 4, 9);
-  house(3.9, -10.4, -1, 4, 4, 9);
-  house(-4.3, -15.6, 1, 4.4, 4, 7);
-  house(4.6, -17, -1, 4.6, 4, 7);
-  house(-7.8, 0.8, 1, 3.6, 3.4, 9);
-  house(8, 0.2, -1, 3.6, 3.4, 9);
-  // At the end of the street, the front of the church, with nothing behind it.
-  for (const side of [-1, 1]) for (let y = 0.5; y < 11; y += 0.95) for (let i = 0; i < 3; i++) {
-    const [edge, inner] = [4.6 * (1 - smooth(7, 13.5, y)), 1.25];
-    const x = inner + 0.55 + i * 1.1;
-    if (x < edge + 0.5 && !(y > 8.5 && s.random() < 0.3)) s.stone([side * x, y, -25], [1.12, 0.97, 0.9], [0, 0, s.between(-0.02, 0.02)], s.between(0.5, 0.75), 1.4, 6);
-  }
-  for (let i = 0; i <= 8; i++) {
-    const angle = Math.PI * (i / 8);
-    s.stone([Math.cos(angle) * 1.55, 7.4 + Math.sin(angle) * 1.7, -25], [0.8, 0.75, 0.95], [0, 0, angle - Math.PI / 2], 0.6, 1.3, 6);
-  }
+  house(-3.5, -3.2, 1, 4, 3.6);
+  house(3.6, -4.4, -1, 4.2, 3.8);
+  house(-3.8, -9.0, 1, 4.8, 4);
+  house(3.9, -10.4, -1, 4.8, 4);
+  house(-4.3, -15.4, 1, 4.8, 4);
+  house(4.6, -16.8, -1, 5, 4);
+  house(-8.6, 0.6, 1, 3.8, 3.6);
+  house(8.8, 0.2, -1, 3.8, 3.6);
+  // At the end of the street, the church. Its roof has fallen in, and you can see the sky through its windows.
+  const [cx, cz] = [0.4, -25];
+  m.ruined('wall', 9, [4.6, 6.4, 8.6, 9.6, 8.2, 6.6, 4.8], 0.9, [[lancet(0.95, 3.0), 4.5, 0], [lancet(0.8, 2.6), 4.5, 4.6], [lancet(0.4, 2.2), 1.7, 2.0], [lancet(0.4, 2.2), 7.3, 2.0]], [cx - 4.5, 0, cz], 0, 1.05);
+  for (const by of [0.1, 0.34]) m.put('trim', new TorusGeometry(1.05 + by, 0.1, 8, 28, Math.PI).translate(cx, 1.65, cz + 0.05), 1.05);
+  for (const by of [-4.4, -2.0, 2.0, 4.4]) { m.block('trim', [cx + by, 2.2, cz + 0.35, 0.6, 4.4, 0.8]); m.block('trim', [cx + by, 5, cz + 0.2, 0.5, 1.4, 0.5]); }
+  m.ruined('wall', 10, [6, 5.6, 4.4, 5.4, 3.4], 0.7, [2, 5, 8].map((x): [ReturnType<typeof lancet>, number, number] => [lancet(0.45, 2.3), x, 1.9]), [cx - 3.8, 0, cz - 0.9], Math.PI / 2, 0.8);
+  m.ruined('wall', 10, [4.4, 5.6, 5.2, 6], 0.7, [2, 5, 8].map((x): [ReturnType<typeof lancet>, number, number] => [lancet(0.45, 2.3), x, 1.9]), [cx + 3.8, 0, cz - 10.9], -Math.PI / 2, 0.8);
+  // Its tower stands, but the top is broken off.
+  const [tx, tz] = [cx + 6.6, cz - 1.5];
+  for (const [turn, x, z] of [[0, -1.8, 1.8], [Math.PI / 2, 1.8, 1.8], [-Math.PI / 2, -1.8, -1.8], [Math.PI, 1.8, -1.8]] as const) m.ruined('wall', 3.6, [12.6 + s.between(-1.4, 1.4), 13.6 + s.between(-1, 1), 12 + s.between(-1.4, 1.4)], 0.5, [[lancet(0.55, 2.4), 1.8, 8.6], [lancet(0.22, 1.2), 1.8, 4.4]], [tx + x, 0, tz + z], turn, 1);
+  for (const y of [3.6, 7.8]) m.block('trim', [tx, y, tz, 3.9, 0.2, 3.9], [0, 0, 0], 1);
   // The well.
   for (let ring = 0; ring < 3; ring++) for (let i = 0; i < 11; i++) {
     const angle = (i + ring * 0.5) / 11 * Math.PI * 2;
@@ -313,22 +309,32 @@ function village(scans: Scans): Place {
   s.limb([-2.4, 1.85, -3.9], [-0.7, 1.85, -3.9], 0.075, 0, 0.1);
   for (const [x, z, size] of [[2.3, -1.6, 0.42], [-2.5, 1.7, 0.5], [2.8, 2.2, 0.55], [1.1, -6.2, 0.4]] as const) s.rock(of.rock_moss_set_02[Math.floor(s.random() * 7)]!, [x, -0.08, z], size, undefined, 0.6);
   // Fallen beams in the street.
-  s.limb([1.7, 0.08, -2.1], [3.4, 0.5, -1.2], 0.1, 0, 0.4);
-  s.limb([-3.3, 0.1, 0.4], [-2.1, 0.12, -0.9], 0.09, 0, 0.4);
-  s.plants(of.weed_plant_02, [0.8, 0.8, 0.5], 0.03, s.scatter(70, [-6, 6, -10, 4], [0.6, 1.1], (x) => Math.abs(x) > 2.3));
+  m.beam('wood', [1.9, 0.1, -2.1], [3.7, 0.75, -1.5], 0.15, 0.15, 0.2);
+  m.beam('wood', [-3.6, 0.1, 0.4], [-2.2, 0.14, -0.9], 0.14, 0.14, 0.2);
+  // Trees behind the houses, and what people left.
+  for (const [kind, x, z, size] of [[3, -10.5, -6, 1.2], [5, -11, -12, 1.3], [6, -14, -20, 1], [4, 11, -7, 1.3], [3, 12.5, -13, 1.4], [6, 15, -22, 1], [5, -9, -22, 1.2], [6, 5, -40, 0.9], [3, -5, -38, 1.5], [0, 18, -30, 1], [0, -20, -30, 1]] as const) s.tree(kind, x, z, size);
+  s.rock(of.wine_barrel_01[0]!, [2.75, 0.33, -2.95], 1, [Math.PI / 2, 0, 0.7], 0.8);
+  s.rock(of.wooden_bucket_01[0]!, [-0.75, 0.02, -3.15], 1.1, [0, 1, 0], 0.9);
+  s.rock(of.wicker_basket_01[0]!, [-2.75, 0.02, -1.0], 1.6, [0, 0.4, 0], 0.8);
+  s.rock(of.wooden_ladder[0]!, [3.25, 0, -6.6], 1.9, [0, 3.1, 0], 0.6);
+  s.plants(of.grass_medium_01.filter((g) => /large|mid|small/.test(g.name)), [2.8, 3.2, 1.3], 0.06, s.scatter(900, [-10, 10, -22, 4], [0.6, 1.4], (x, z) => Math.abs(x) > 2.4 && Math.sin(x * 1.9 + z) > -0.3));
+  s.plants(of.weed_plant_02, [1.8, 2.2, 0.9], 0.03, s.scatter(120, [-6, 6, -10, 4], [0.6, 1.1], (x) => Math.abs(x) > 2.3));
   const all = s.done();
-  const glow = new MeshBasicNodeMaterial({ fog: false });
-  glow.colorNode = mix(color('#ff6a18').mul(3.2), color('#180502'), smoothstep(-0.25, 0.12, mx_noise_float(positionWorld.mul(8).add(vec3(0, beat.mul(0.25), 0)))));
-  const coals = new InstancedMesh(new SphereGeometry(1, 14, 8), inked(glow, 0), embers.length);
+  m.done(all, {
+    wall: built(scans.rubble, { scale: 0.42, tint: [0.72, 0.72, 0.72], stain: 0.85 }), trim: built(scans.stone, { scale: 0.5, tint: [0.72, 0.68, 0.6], stain: 0.6 }),
+    roof: covered(scans.slates), tiles: covered(scans.tiles, { scale: 0.45, tint: [0.4, 0.42, 0.42] }), wood: built(scans.planks, { scale: 0.7, tint: [0.7, 0.62, 0.55], damp: 0, bump: 0.4 }),
+    plaster: built(scans.plaster), glass: coals(), iron: coals(), gold: coals(),
+  });
+  const heaps = new InstancedMesh(new SphereGeometry(1, 14, 8), coals(), embers.length);
   const stand = new Object3D();
   embers.forEach(([x, y, z, size], i) => {
     stand.position.set(x, height(x, z) + y - 0.03, z);
     stand.scale.set(size, size * 0.25, size * 0.8);
     stand.updateMatrix();
-    coals.setMatrixAt(i, stand.matrix);
+    heaps.setMatrixAt(i, stand.matrix);
   });
-  coals.frustumCulled = false;
-  all.add(sky(), hills(), coals);
+  heaps.frustumCulled = false;
+  all.add(sky(), heaps, ...smoking.map(([x, y, z, tall]) => smoke(x, y, z, tall, 0.55)));
   return {
     all, mood: 'village', lantern: [1.6, -1.7], floor: height, lane: 3.3, back: -5.5,
     wide: [{ from: [0.6, 2.3, 13], at: [0, 2.9, -8], fov: 44 }, { from: [-2.2, 0.8, 9], at: [0.7, 2.9, -8], fov: 48 }, { from: [2, 7, 15], at: [0, 1.2, -6], fov: 40 }],
@@ -340,7 +346,7 @@ function tower(scans: Scans): Place {
   const below = -27;
   const height: Height = (x, z) => (Math.hypot(x, z) < 4 ? -0.4 : below + 1.5 * Math.sin(x * 0.03) * Math.cos(z * 0.04));
   const s = new Setting(scans, 88, height);
-  s.ground(scans.leaves, [0.5, 0.62, 0.42], { scale: 0.05, moss: 0.2, reach: 900 });
+  s.ground(scans.grassy, [1.0, 1.05, 0.8], { scale: 0.035, own: true, reach: 900, melt: [190, 420] });
   const flat = (x: number, y: number, z: number) => y - height(x, z);
   // The floor, in rings.
   for (const [radius, count, deep] of [[0, 1, 1.1], [1.05, 7, 1.02], [2.05, 13, 1.02], [3.05, 19, 1.02], [4.05, 25, 1.02]] as const) for (let i = 0; i < count; i++) {
@@ -372,40 +378,23 @@ function tower(scans: Scans): Place {
   s.stone([-3.05, flat(-3.05, 0.16, -1.6), -1.6], [0.25, 0.34, 1.2], [0, 0.75, 0], 0.8, 1.2, 14);
   const all = s.done();
   // The woods below, on the right, and the river on the left.
-  const trees = new InstancedMesh(new ConeGeometry(1.7, 7, 7).translate(0, 3.5, 0), inked(new MeshBasicNodeMaterial(), 0), 900);
-  (trees.material as MeshBasicNodeMaterial).colorNode = mix(light.grassRoot, light.fromSky.mul(0.2), smoothstep(below, below + 8, positionWorld.y));
-  const stand = new Object3D();
-  for (let i = 0; i < 900; i++) {
-    const [x, z] = [26 + 95 * s.random() ** 1.3, s.between(-190, -8)];
-    stand.position.set(x + 7 * Math.sin(z * 0.05), below, z);
-    stand.scale.setScalar(s.between(0.7, 1.6));
-    stand.updateMatrix();
-    trees.setMatrixAt(i, stand.matrix);
+  const wood = new Setting(scans, 89, height);
+  for (let i = 0; i < 620; i++) {
+    const [x, z] = [24 + 110 * wood.random() ** 1.2, wood.between(-210, -10)];
+    wood.tree(wood.random() < 0.7 ? Math.floor(wood.random() * 3) : 6, x + 7 * Math.sin(z * 0.05), z, wood.between(0.7, 1.15), below);
   }
-  trees.frustumCulled = false;
-  const water = new MeshBasicNodeMaterial();
-  const ripple = mx_noise_float(vec3(positionWorld.xz.mul(vec2(0.12, 0.35)), beat.mul(0.2)));
-  water.colorNode = mix(light.skyHigh, light.sun, smoothstep(0.02, 0.7, ripple).mul(0.2).add(0.05));
+  for (let i = 0; i < 130; i++) {
+    const z = wood.between(-240, -14);
+    wood.tree(3 + Math.floor(wood.random() * 3), -40 + 11 * Math.sin((z + 150) * 0.025) + (wood.random() < 0.5 ? -1 : 1) * wood.between(8.5, 15), z, wood.between(0.8, 1.6), below);
+  }
   const stream = new PlaneGeometry(13, 320, 4, 90).rotateX(-Math.PI / 2);
   const at = stream.getAttribute('position');
   for (let i = 0; i < at.count; i++) at.setX(i, at.getX(i) - 40 + 11 * Math.sin(at.getZ(i) * 0.025));
-  // Fires in the commander's camp, and whatever still burns in the village.
-  const far = new MeshBasicNodeMaterial({ fog: false });
-  far.colorNode = color('#ff9a3c').mul(sin(beat.mul(5).add(float(instanceIndex).mul(2.1))).mul(0.6).add(2.6));
-  const fires = new InstancedMesh(new SphereGeometry(0.42, 8, 6), inked(far, 0), 30);
-  for (let i = 0; i < 30; i++) {
-    const camped = i < 20;
-    stand.scale.setScalar(s.between(0.6, 1.2));
-    stand.position.set(camped ? s.between(-16, 30) : s.between(-18, 6), below + 1.2, camped ? s.between(-150, -118) : s.between(-76, -56));
-    stand.updateMatrix();
-    fires.setMatrixAt(i, stand.matrix);
-  }
-  fires.frustumCulled = false;
-  const land = hills();
-  land.position.y = below;
-  const keep = castle();
-  keep.position.set(28, below + 4, -250);
-  all.add(sky(), land, keep, trees, new Mesh(stream.translate(0, below + 1.8, -150), inked(water, 0)), fires);
+  // Smoke from the camp, and from the village.
+  const far = [smoke(4, below, -150, 26, 0.32), smoke(-9, below, -138, 20, 0.28), smoke(-14, below, -66, 24, 0.5), smoke(-6, below, -74, 17, 0.4)];
+  const keep = farPalace(scans);
+  keep.position.set(34, below + 15, -330);
+  all.add(sky(), keep, wood.done(), new Mesh(stream.translate(0, below + 1.8, -150), water(9)), ...far);
   return {
     all, mood: 'tower', lantern: [2.3, -2.2], floor: () => 0.02, back: -2.6,
     wide: [{ from: [7, 6, 19], at: [0.5, -0.6, -4], fov: 46 }, { from: [-12, 4.4, 14], at: [1, -0.4, -3], fov: 44 }],

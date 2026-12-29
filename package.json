@@ -18,10 +18,11 @@
     "play-all": "node tools/play-all.ts",
     "check-maia": "node tools/check-maia.mjs",
     "check-screens": "node tools/check-screens.ts",
-    "look-shots": "node tools/look-shots.ts",
     "story-log": "node tools/story-log.ts",
+    "motion": "node tools/fetch-motion.ts",
     "scans": "node tools/fetch-scans.ts",
-    "drape": "node tools/drape-cloak.ts cloak & node tools/drape-cloak.ts cape & node tools/drape-cloak.ts hood; wait"
+    "skies": "node tools/fetch-skies.ts",
+    "people": "node tools/make-people.ts"
   },
   "dependencies": {
     "@fontsource/alegreya-sans": "^6.0.1",

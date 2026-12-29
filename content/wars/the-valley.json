@@ -3,7 +3,7 @@
   "title": "The Valley",
   "opening": [
     {
-      "text": "You are {Y} of Arden. This is your palace, and everything on this side of the valley is yours.",
+      "text": "This is {Y} of Arden, and this is his palace. Everything on this side of the valley belongs to him.",
       "scene": {
         "action": "vista",
         "ground": "yourPalace",
@@ -17,7 +17,7 @@
       }
     },
     {
-      "text": "On the other side is Carrow, a kingdom as rich and as proud as yours.",
+      "text": "On the other side is Carrow, a kingdom as rich and as proud as Arden.",
       "scene": {
         "action": "vista",
         "ground": "theirPalace",
@@ -62,7 +62,7 @@
     }
   ],
   "queen": {
-    "text": "Queen Eleanor fights beside you. Nobody in Arden is better with a sword.",
+    "text": "Queen Eleanor fights beside the king. Nobody in Arden is better with a sword.",
     "scene": {
       "action": "stand",
       "ground": "yourPalace",
@@ -89,7 +89,7 @@
       "pronoun": "he",
       "history": [
         {
-          "text": "Carrow is ruled by Tobin. He is nineteen, and he has never waited for anything. His father was king before him, and he was your closest friend.",
+          "text": "Carrow is ruled by Tobin. He is nineteen, and he has never waited for anything. The crown belonged to his father, who was the closest friend of the king of Arden.",
           "scene": {
             "action": "commander",
             "ground": "theirPalace",
@@ -97,7 +97,7 @@
           }
         },
         {
-          "text": "The old king wanted to share the valley with you. Tobin wanted all of it. One night the old king was poisoned at his own table, and in the morning Tobin was wearing the crown.",
+          "text": "Tobin's father wanted to share the valley with Arden. Tobin wanted all of it. One night his father was poisoned at his own table, and in the morning Tobin was wearing the crown.",
           "scene": {
             "action": "over",
             "ground": "theirPalace",
@@ -106,7 +106,7 @@
           }
         },
         {
-          "text": "He told his people that you had done it, and they believed him. You have come to take the valley, and to kill Tobin for what he did to your friend.",
+          "text": "Tobin told his people that the king of Arden had done it, and they believed him. Now the king has come to take the valley, and to kill Tobin for what he did to his friend.",
           "scene": {
             "action": "watch",
             "ground": "yourPalace",
@@ -133,11 +133,11 @@
         },
         {
           "when": "youAttack",
-          "text": "Your people asked how close they should get to Tobin. You told them about his father, and the cup. After that nobody asked again."
+          "text": "The king's people asked how close they should get to Tobin. The king told them about Tobin's father, and the cup. After that nobody asked again."
         },
         {
           "when": "quiet",
-          "text": "For a while nobody gave any orders. You remembered Tobin's father, who used to fall asleep at your table after dinner. He had trusted everyone at a table."
+          "text": "For a while nobody gave any orders. The king remembered Tobin's father, who used to fall asleep at the table after dinner. He had trusted everyone at a table."
         },
         {
           "when": "theyLose",
@@ -149,23 +149,23 @@
         }
       ],
       "turns": {
-        "you kill first": "It was the first death of the day, and it was one of his. Tobin had never seen anybody killed with a sword. He had only ever used a cup.",
-        "they kill first": "It was the first death of the day, and it was one of yours. Tobin cheered. Nobody near him joined in.",
+        "you kill first": "It was the first death of the day, and it was one of Tobin's. Tobin had never seen anybody killed with a sword. He had only ever used a cup.",
+        "they kill first": "It was the first death of the day, and it was one of the king's. Tobin cheered. Nobody near him joined in.",
         "they are in danger": "It was the first time that day that Tobin had been in danger himself. He looked round for somebody to stand in front of him.",
-        "you are in danger": "It was the first time that day that your own life had been in danger. Tobin stopped talking to watch.",
-        "their queen dies": "Carrow's queen was Tobin's mother. She had known about the cup, and she had fought for him all the same. Now nobody was left who knew what he had done, except you.",
-        "your queen dies": "Eleanor was dead. She had sat next to Tobin's father on the night before he died. You had never wanted anything as much as you wanted to reach Tobin now.",
-        "ten are dead": "Ten soldiers were dead now, {yourDead} of yours and {theirDead} of his. Tobin asked if that was a lot.",
-        "you are winning": "You were winning. Tobin sent a messenger to offer you half of the valley, the same half that his father had offered. You sent the messenger back with an empty cup.",
-        "you are losing": "You were losing. Tobin sent a messenger to say that he would not accept your surrender, even if you offered it.",
+        "you are in danger": "It was the first time that day that the king's own life had been in danger. Tobin stopped talking to watch.",
+        "their queen dies": "Carrow's queen was Tobin's mother. She had known about the cup, and she had fought for him all the same. Now nobody was left who knew what he had done, except the king.",
+        "your queen dies": "Eleanor was dead. She had sat next to Tobin's father on the night before he died. The king had never wanted anything as much as he wanted to reach Tobin now.",
+        "ten are dead": "Ten soldiers were dead now, {yourDead} of the king's and {theirDead} of Tobin's. Tobin asked if that was a lot.",
+        "you are winning": "The king was winning. Tobin sent a messenger to offer him half of the valley, the same half that Tobin's father had offered. The king sent the messenger back with an empty cup.",
+        "you are losing": "The king was losing. Tobin sent a messenger to say that no surrender would be accepted, even if the king offered it.",
         "few are left": "There weren't many left on either side. Tobin kept looking over his shoulder, at the road home."
       },
       "endings": {
-        "win": "Tobin threw down his sword and said that he was only nineteen. You told him what his father had been like at nineteen. Then you killed him. His own soldiers opened the gates of Carrow for you.",
-        "they leave": "Tobin ran for the road home. You had known that he would, and you were waiting there. You put his father's cup in his hand, so that he knew why, and you killed him.",
-        "loss": "Tobin was too afraid to come close until your sword was on the ground. Then he killed you, and told everyone that it had been easy. By the winter he was poisoning people in two kingdoms.",
-        "you leave": "You led your army home. Tobin rang the bells in Carrow and called it the greatest battle there had ever been. At dinner that night, nobody at his table touched the wine.",
-        "draw": "Tobin's soldiers were too tired to go on, and so were yours. He went back to his father's palace, and you went back to yours. You still had the cup."
+        "win": "Tobin threw down his sword and said that he was only nineteen. The king told him what his father had been like at nineteen. Then the king killed him. Tobin's own soldiers opened the gates of Carrow.",
+        "they leave": "Tobin ran for the road home. The king had known that he would, and was waiting there. He put the cup in Tobin's hand, so that Tobin knew why, and then the king killed him.",
+        "loss": "Tobin was too afraid to come close until the king's sword was on the ground. Then he killed the king, and told everyone that it had been easy. By the winter he was poisoning people in two kingdoms.",
+        "you leave": "The king led his army home. Tobin rang the bells in Carrow and called it the greatest battle there had ever been. At dinner that night, nobody at Tobin's table touched the wine.",
+        "draw": "Tobin's soldiers were too tired to go on, and so were the king's. Tobin went back to his father's palace, and the king went home to Arden. He still had the cup."
       }
     },
     "aldith": {
@@ -181,7 +181,7 @@
           }
         },
         {
-          "text": "In the first hungry winter there was a truce. Two hundred and six of your people crossed the river to buy wheat from her. Aldith worked out how much they would eat.",
+          "text": "In the first hungry winter there was a truce. Two hundred and six people from Arden crossed the river to buy wheat from her. Aldith worked out how much they would eat.",
           "scene": {
             "action": "ford",
             "ground": "river",
@@ -189,7 +189,7 @@
           }
         },
         {
-          "text": "Then she had all of them killed at the river, and wrote it down as wheat saved. You have come to take the valley, and to kill Aldith for every one of them.",
+          "text": "Then she had all of them killed at the river, and wrote it down as wheat saved. The king of Arden has come to take the valley, and to kill Aldith for every one of them.",
           "scene": {
             "action": "kill",
             "ground": "river",
@@ -207,7 +207,7 @@
         },
         {
           "when": "youLose",
-          "text": "Aldith wrote down {v} as well. She kept your dead on the right-hand page and her own on the left, and she liked the right-hand page to be longer."
+          "text": "Aldith wrote down {v} as well. She kept the king's dead on the right-hand page and her own on the left, and she liked the right-hand page to be longer."
         },
         {
           "when": "theyAttack",
@@ -215,15 +215,15 @@
         },
         {
           "when": "youLose",
-          "text": "You said the name of {v} out loud, so that Aldith would hear it. She asked you how it was spelled."
+          "text": "The king said the name of {v} out loud, so that Aldith would hear it. She asked him how it was spelled."
         },
         {
           "when": "youAttack",
-          "text": "You told your people about the river again before they went. Most of them had known somebody who had crossed it."
+          "text": "The king told his people about the river again before they went. Most of them had known somebody who had crossed it."
         },
         {
           "when": "quiet",
-          "text": "It was quiet for a while. You could see the river from there. In the spring people had still been finding shoes in it."
+          "text": "It was quiet for a while. The king could see the river from there. In the spring people had still been finding shoes in it."
         },
         {
           "when": "theyCastle",
@@ -231,27 +231,27 @@
         },
         {
           "when": "quiet",
-          "text": "The wind moved through the wheat. You had worked it out once, on a night when you couldn't sleep. Two hundred and six people would have eaten one small field of it."
+          "text": "The wind moved through the wheat. The king had worked it out once, on a night when he couldn't sleep. Two hundred and six people would have eaten one small field of it."
         }
       ],
       "turns": {
-        "you kill first": "It was the first death of the day, and it was one of hers. Aldith opened her book and wrote down the time.",
-        "they kill first": "It was the first death of the day, and it was one of yours. Aldith opened her book and wrote down two hundred and seven.",
+        "you kill first": "It was the first death of the day, and it was one of Aldith's. Aldith opened her book and wrote down the time.",
+        "they kill first": "It was the first death of the day, and it was one of the king's. Aldith opened her book and wrote down two hundred and seven.",
         "they are in danger": "It was the first time that day that Aldith had been in danger herself. She stopped writing.",
-        "you are in danger": "It was the first time that day that your own life had been in danger. Aldith had already left a space for you in her book.",
+        "you are in danger": "It was the first time that day that the king's own life had been in danger. Aldith had already left a space for him in her book.",
         "their queen dies": "Carrow's queen was Aldith's sister. Aldith wrote it down like all the others. Then she tore out the page, and wrote it again.",
-        "your queen dies": "Eleanor was dead. It was Eleanor who had gone down to the river that winter, to look for anybody who was still alive. You couldn't speak for a while.",
-        "ten are dead": "Ten soldiers were dead now, {yourDead} of yours and {theirDead} of hers. Aldith called out both numbers, as if they were prices.",
-        "you are winning": "You were winning. Aldith sent a messenger with an offer: two hundred and six sacks of wheat, one for each. You burned the letter.",
-        "you are losing": "You were losing. Aldith sent a messenger to tell you, to the hour, how long you had left.",
+        "your queen dies": "Eleanor was dead. It was Eleanor who had gone down to the river that winter, to look for anybody who was still alive. The king couldn't speak for a while.",
+        "ten are dead": "Ten soldiers were dead now, {yourDead} of the king's and {theirDead} of Aldith's. Aldith called out both numbers, as if they were prices.",
+        "you are winning": "The king was winning. Aldith sent a messenger with an offer: two hundred and six sacks of wheat, one for each. The king burned the letter.",
+        "you are losing": "The king was losing. Aldith sent a messenger to tell him, to the hour, how long he had left.",
         "few are left": "There weren't many left on either side. Aldith closed her book. There wasn't much left to count."
       },
       "endings": {
-        "win": "Aldith told you that killing her wouldn't bring anybody back. She had done the sum. You said that it wasn't a sum, and you killed her. You threw the book into the river, and went to feed your people.",
-        "they leave": "Aldith had worked out the quickest way home, and it was across the river. You were waiting at the ford with everyone who had lost somebody there. You killed her in the water.",
-        "loss": "Aldith came up to you with her book open. She killed you herself, wrote it down on the right-hand page, and drew a line under it.",
-        "you leave": "You led your army home. Aldith let you go, because chasing you would have cost her eleven soldiers. That winter she sent you a bill for the wheat.",
-        "draw": "Nobody could go on. Aldith added up both pages, and they came to the same number. You went home without the valley, and she went home without your head."
+        "win": "Aldith said that killing her wouldn't bring anybody back. She had done the sum. The king said that it wasn't a sum, and he killed her. He threw the book into the river, and went to feed his people.",
+        "they leave": "Aldith had worked out the quickest way home, and it was across the river. The king was waiting at the ford with everyone who had lost somebody there. He killed her in the water.",
+        "loss": "Aldith came up to the king with her book open. She killed the king herself, wrote it down on the right-hand page, and drew a line under it.",
+        "you leave": "The king led his army home. Aldith let him go, because chasing him would have cost her eleven soldiers. That winter she sent him a bill for the wheat.",
+        "draw": "Nobody could go on. Aldith added up both pages, and they came to the same number. The king went home without the valley, and she went home without his head."
       }
     },
     "garrick": {
@@ -267,7 +267,7 @@
           }
         },
         {
-          "text": "In the first hungry winter your brother rode to Carrow with an offer of peace. Garrick shut him outside in the snow. He knocked for two days.",
+          "text": "In the first hungry winter the brother of the king of Arden rode to Carrow with an offer of peace. Garrick shut him outside in the snow. He knocked for two days.",
           "scene": {
             "action": "watch",
             "ground": "theirPalace",
@@ -275,7 +275,7 @@
           }
         },
         {
-          "text": "Garrick stood on top of the wall and listened until the knocking stopped. You have come to take the valley, and to kill Garrick for your brother.",
+          "text": "Garrick stood on top of the wall and listened until the knocking stopped. The king of Arden has come to take the valley, and to kill Garrick for his brother.",
           "scene": {
             "action": "grave",
             "ground": "yourPalace",
@@ -291,7 +291,7 @@
         },
         {
           "when": "youLose",
-          "text": "You hadn't got to {v} in time. You thought of your brother outside that gate, and of how long he must have hoped that somebody was coming."
+          "text": "The king hadn't got to {v} in time. He thought of his brother outside that gate, and of how long his brother must have hoped that somebody was coming."
         },
         {
           "when": "theyAttack",
@@ -303,7 +303,7 @@
         },
         {
           "when": "youAttack",
-          "text": "You sent your people forward. You had been to Garrick's gate once, to bring your brother home. There were marks on the wood, low down."
+          "text": "The king sent his people forward. He had been to Garrick's gate once, to bring his brother home. There were marks on the wood, low down."
         },
         {
           "when": "youLose",
@@ -311,31 +311,31 @@
         },
         {
           "when": "theyCastle",
-          "text": "As soon as he could get behind a wall, Garrick was behind it. You had known that he would be. This time you were the one outside, and you had brought an army."
+          "text": "As soon as he could get behind a wall, Garrick was behind it. The king had known that he would be. This time it was the king who stood outside, and he had brought an army."
         },
         {
           "when": "quiet",
-          "text": "In the quiet somebody on your side began to hit a shield with a spear, slowly, like a person knocking. Then they all did it. Garrick put his hands over his ears."
+          "text": "In the quiet one of the king's soldiers began to hit a shield with a spear, slowly, like a person knocking. Then they all did it. Garrick put his hands over his ears."
         }
       ],
       "turns": {
-        "you kill first": "It was the first death of the day, and it was one of his. Garrick told the others to close the gap.",
-        "they kill first": "It was the first death of the day, and it was one of yours. Garrick didn't cheer. He told his soldiers to stay together.",
+        "you kill first": "It was the first death of the day, and it was one of Garrick's. Garrick told the others to close the gap.",
+        "they kill first": "It was the first death of the day, and it was one of the king's. Garrick didn't cheer. He told his soldiers to stay together.",
         "they are in danger": "It was the first time that day that Garrick had been in danger himself. He took hold of the key round his neck, as if there were something he could lock.",
-        "you are in danger": "It was the first time that day that your own life had been in danger. Garrick watched and did nothing, just as he had from the top of his wall.",
+        "you are in danger": "It was the first time that day that the king's own life had been in danger. Garrick watched and did nothing, just as he had from the top of his wall.",
         "their queen dies": "Carrow's queen was Garrick's wife. She had asked him to open the gate that winter. He had said no to her too.",
-        "your queen dies": "Eleanor was dead. She had gone with you to bring your brother home from that gate. Now Garrick had taken both of them.",
-        "ten are dead": "Ten soldiers were dead now, {yourDead} of yours and {theirDead} of his. Garrick counted the ones who were still standing in front of him.",
-        "you are winning": "You were winning. Garrick sent a messenger to ask for a truce. You left the messenger outside, and let him knock.",
-        "you are losing": "You were losing. Garrick sent a messenger to tell you to go home and lock your doors.",
+        "your queen dies": "Eleanor was dead. She had gone with the king to bring his brother home from that gate. Now Garrick had taken both of them.",
+        "ten are dead": "Ten soldiers were dead now, {yourDead} of the king's and {theirDead} of Garrick's. Garrick counted the ones who were still standing in front of him.",
+        "you are winning": "The king was winning. Garrick sent a messenger to ask for a truce. The king left the messenger outside, and let him knock.",
+        "you are losing": "The king was losing. Garrick sent a messenger to tell him to go home and lock his doors.",
         "few are left": "There weren't many left on either side. Garrick had always had plenty of people to stand behind, and now he didn't."
       },
       "endings": {
-        "win": "Garrick had no gate left to shut. He begged you to let him go home. You asked him how long your brother had begged, and he knew the answer. Then you killed him, and you left every gate in Carrow open.",
-        "they leave": "Garrick ran back to his palace, but his own people had locked him out. He was still knocking when you got there. You killed him in front of the gate.",
-        "loss": "Garrick waited until six people were holding you, and then he killed you. After that he locked the gates of both kingdoms, and he slept as badly as before.",
-        "you leave": "You led your army home. Garrick didn't chase you. He shut the valley behind a new wall, and that winter you could hear people knocking on it.",
-        "draw": "Neither army could go on. Garrick went back behind his wall. You left your brother's sword standing in the ground outside it, so that he would know you were coming back."
+        "win": "Garrick had no gate left to shut. He begged to be allowed to go home. The king asked him how long his brother had begged, and Garrick knew the answer. Then the king killed him, and left every gate in Carrow open.",
+        "they leave": "Garrick ran back to his palace, but his own people had locked him out. He was still knocking when the king got there. The king killed him in front of the gate.",
+        "loss": "Garrick waited until six people were holding the king, and then he killed the king. After that Garrick locked the gates of both kingdoms, and he slept as badly as before.",
+        "you leave": "The king led his army home. Garrick didn't chase him. He shut the valley behind a new wall, and that winter people in Arden could hear somebody knocking on it.",
+        "draw": "Neither army could go on. Garrick went back behind his wall. The king left his brother's sword standing in the ground outside it, so that Garrick would know he was coming back."
       }
     },
     "ruark": {
@@ -343,7 +343,7 @@
       "pronoun": "he",
       "history": [
         {
-          "text": "Carrow is ruled by Ruark, who used to be your best general. He won every battle that you gave him, and he won them by sending people to die.",
+          "text": "Carrow is ruled by Ruark, who used to be the best general in Arden. He won every battle that the king gave him, and he won them by sending people to die.",
           "scene": {
             "action": "commander",
             "ground": "camp",
@@ -351,7 +351,7 @@
           }
         },
         {
-          "text": "Three hundred of your soldiers were killed taking a bridge that you didn't even need. You took his army away from him. That night he crossed the valley to Carrow.",
+          "text": "Three hundred soldiers of Arden were killed taking a bridge that nobody even needed. The king took his army away from him. That night Ruark crossed the valley to Carrow.",
           "scene": {
             "action": "withdraw",
             "ground": "wheat",
@@ -359,7 +359,7 @@
           }
         },
         {
-          "text": "He killed the king of Carrow in his bed and put on the crown. You made Ruark what he is. You have come to take the valley, and to kill him yourself.",
+          "text": "He killed the old king of Carrow in his bed and put on the crown. It was the king of Arden who had made Ruark what he is. Now he has come to take the valley, and to kill Ruark himself.",
           "scene": {
             "action": "over",
             "ground": "theirPalace",
@@ -375,7 +375,7 @@
         },
         {
           "when": "youLose",
-          "text": "Ruark shouted across that you could have saved {v} if you had attacked sooner. He had always said that you were too careful."
+          "text": "Ruark shouted across that the king could have saved {v} by attacking sooner. He had always said that the king was too careful."
         },
         {
           "when": "theyAttack",
@@ -383,11 +383,11 @@
         },
         {
           "when": "youAttack",
-          "text": "You had learned that attack from Ruark. He saw what it was, and smiled, and then he saw where it was going."
+          "text": "The king had learned that attack from Ruark. Ruark saw what it was, and smiled, and then he saw where it was going."
         },
         {
           "when": "youLose",
-          "text": "You stopped to ask about {v}, and who would have to be told. Ruark saw it, and laughed. In all his battles he had never stopped for that."
+          "text": "The king stopped to ask about {v}, and who would have to be told. Ruark saw it, and laughed. In all his battles Ruark had never stopped for that."
         },
         {
           "when": "theyLose",
@@ -399,27 +399,27 @@
         },
         {
           "when": "quiet",
-          "text": "While it was quiet, Ruark ate an apple. He was still wearing the medal that you had given him, before the bridge."
+          "text": "While it was quiet, Ruark ate an apple. He was still wearing the medal that the king had given him, before the bridge."
         }
       ],
       "turns": {
-        "you kill first": "It was the first death of the day, and it was one of his. Ruark didn't ask who it was.",
-        "they kill first": "It was the first death of the day, and it was one of yours. Ruark held up one finger, so that you could see it.",
+        "you kill first": "It was the first death of the day, and it was one of Ruark's. Ruark didn't ask who it was.",
+        "they kill first": "It was the first death of the day, and it was one of the king's. Ruark held up one finger, so that the king could see it.",
         "they are in danger": "It was the first time that day that Ruark had been in danger himself. He looked more surprised than afraid.",
-        "you are in danger": "It was the first time that day that your own life had been in danger. Ruark shouted that this was how it was done.",
+        "you are in danger": "It was the first time that day that the king's own life had been in danger. Ruark shouted that this was how it was done.",
         "their queen dies": "Carrow's queen had been married to the old king. Ruark had made her fight for the man who killed him. He asked who was the next best.",
-        "your queen dies": "It was Eleanor who had made you take Ruark's army away from him, after the bridge. He knew that. When she fell, he bowed to you.",
-        "ten are dead": "Ten soldiers were dead now, {yourDead} of yours and {theirDead} of his. Ruark said that ten was nothing.",
-        "you are winning": "You were winning. Ruark's officers asked him to stop. He told them that the bridge had looked worse than this.",
-        "you are losing": "You were losing. Ruark sent a messenger to ask if you wanted your old general back.",
+        "your queen dies": "It was Eleanor who had made the king take Ruark's army away from him, after the bridge. Ruark knew that. When she fell, he bowed to the king.",
+        "ten are dead": "Ten soldiers were dead now, {yourDead} of the king's and {theirDead} of Ruark's. Ruark said that ten was nothing.",
+        "you are winning": "The king was winning. Ruark's officers asked Ruark to stop. He told them that the bridge had looked worse than this.",
+        "you are losing": "The king was losing. Ruark sent a messenger to ask if he wanted his old general back.",
         "few are left": "There weren't many left on either side. Ruark asked where the rest of his army was, and somebody had to tell him."
       },
       "endings": {
-        "win": "Ruark called for his soldiers, and nobody came. He told you that he could still have won with another three hundred. You took back the medal that you had given him, and you killed him. Nobody in Carrow cried.",
-        "they leave": "Ruark wanted to go on, but his soldiers had had enough, and they left him alone in the wheat. He was still giving orders when you got to him. You killed him in the middle of one.",
-        "loss": "Ruark told you that his way had won, and he waited for you to agree. You asked him how many soldiers it had cost him. He didn't know. Then he killed you, and sent somebody to count.",
-        "you leave": "You led your army home before anyone else could die. Ruark shouted after you that you had lost your nerve. He had the valley, and hardly anybody left to cut the wheat.",
-        "draw": "Ruark wanted to send for more soldiers and go on until somebody won. There weren't any more. He watched you walk away, and you could feel him counting your soldiers."
+        "win": "Ruark called for his soldiers, and nobody came. He said that he could still have won with another three hundred. The king took back the medal that he had given him, and killed him. Nobody in Carrow cried.",
+        "they leave": "Ruark wanted to go on, but his soldiers had had enough, and they left him alone in the wheat. He was still giving orders when the king got to him. The king killed him in the middle of one.",
+        "loss": "Ruark said that his way had won, and he waited for the king to agree. The king asked him how many soldiers it had cost. Ruark didn't know. Then he killed the king, and sent somebody to count.",
+        "you leave": "The king led his army home before anyone else could die. Ruark shouted after him that he had lost his nerve. Ruark had the valley, and hardly anybody left to cut the wheat.",
+        "draw": "Ruark wanted to send for more soldiers and go on until somebody won. There weren't any more. He watched the king walk away, and the king could feel Ruark counting his soldiers."
       }
     },
     "isaude": {
@@ -435,7 +435,7 @@
           }
         },
         {
-          "text": "Last autumn she asked your father to come to Carrow and talk about the valley. She gave him her word that he would be safe.",
+          "text": "Last autumn she asked the father of the king of Arden to come to Carrow and talk about the valley. She gave him her word that he would be safe.",
           "scene": {
             "action": "walk",
             "ground": "theirPalace",
@@ -443,7 +443,7 @@
           }
         },
         {
-          "text": "When he got there she put him on trial, and by the evening he was dead. You have come to take the valley, and to kill Isaude for your father.",
+          "text": "When he got there she put him on trial, and by the evening he was dead. The king of Arden has come to take the valley, and to kill Isaude for his father.",
           "scene": {
             "action": "over",
             "ground": "theirPalace",
@@ -455,7 +455,7 @@
       "asides": [
         {
           "when": "theyLose",
-          "text": "Isaude asked who had given the order that killed {v}. Everybody looked at you. She wrote it down with the other charges."
+          "text": "Isaude asked who had given the order that killed {v}. Everybody looked at the king. She wrote it down with the other charges."
         },
         {
           "when": "youLose",
@@ -463,47 +463,47 @@
         },
         {
           "when": "theyAttack",
-          "text": "Before she sent anyone forward, Isaude told them why it was right. She had a reason for everything. She had had a reason for your father, too."
+          "text": "Before she sent anyone forward, Isaude told them why it was right. She had a reason for everything. She had had a reason for the king's father, too."
         },
         {
           "when": "youLose",
-          "text": "When {v} died, Isaude said that the law was the law. You had heard that your father laughed when she said it to him."
+          "text": "When {v} died, Isaude said that the law was the law. The king had heard that his father laughed when she said it to him."
         },
         {
           "when": "youAttack",
-          "text": "Isaude stood up and said that you had no right to attack her. You said that she could tell it to your father."
+          "text": "Isaude stood up and said that the king had no right to attack her. The king said that she could tell it to his father."
         },
         {
           "when": "quiet",
-          "text": "In the quiet you thought about your father, riding off to Carrow in his good coat. He had told you not to worry. She had given her word."
+          "text": "In the quiet the king thought about his father, riding off to Carrow in his good coat. His father had told him not to worry. She had given her word."
         },
         {
           "when": "theyCastle",
-          "text": "Isaude went in behind the wall, and had a table and a chair carried in after her. She meant to hold your trial as soon as she had you."
+          "text": "Isaude went in behind the wall, and had a table and a chair carried in after her. She meant to put the king on trial as soon as she had him."
         },
         {
           "when": "quiet",
-          "text": "Nobody gave an order for a while. Isaude moved her soldiers a step here and a step there, as if nobody would notice. Your father hadn't noticed the guards at the door, either."
+          "text": "Nobody gave an order for a while. Isaude moved her soldiers a step here and a step there, as if nobody would notice. The king's father hadn't noticed the guards at the door, either."
         }
       ],
       "turns": {
-        "you kill first": "It was the first death of the day, and it was one of hers. Isaude said that she would add it to the charges.",
-        "they kill first": "It was the first death of the day, and it was one of yours. Isaude said that it was a fair sentence.",
-        "they are in danger": "It was the first time that day that Isaude had been in danger herself. She said that you weren't allowed to do that.",
-        "you are in danger": "It was the first time that day that your own life had been in danger. Isaude read out your sentence. She had written it that morning.",
+        "you kill first": "It was the first death of the day, and it was one of Isaude's. Isaude said that she would add it to the charges.",
+        "they kill first": "It was the first death of the day, and it was one of the king's. Isaude said that it was a fair sentence.",
+        "they are in danger": "It was the first time that day that Isaude had been in danger herself. She said that the king wasn't allowed to do that.",
+        "you are in danger": "It was the first time that day that the king's own life had been in danger. Isaude read out his sentence. She had written it that morning.",
         "their queen dies": "Carrow's queen was Isaude's daughter. For once Isaude had nothing to say.",
-        "your queen dies": "Eleanor had told your father not to go to Carrow. She was the only one who had. Now Isaude had taken her as well.",
-        "ten are dead": "Ten soldiers were dead now, {yourDead} of yours and {theirDead} of hers. Isaude said that all ten were your fault.",
-        "you are winning": "You were winning. Isaude sent a messenger to offer you her word that you would be safe, if you came over to talk. You kept the letter, to give back to her.",
-        "you are losing": "You were losing. Isaude sent a messenger to ask if you wanted someone to speak for you at the trial.",
+        "your queen dies": "Eleanor had told the king's father not to go to Carrow. She was the only one who had. Now Isaude had taken her as well.",
+        "ten are dead": "Ten soldiers were dead now, {yourDead} of the king's and {theirDead} of Isaude's. Isaude said that all ten were the king's fault.",
+        "you are winning": "The king was winning. Isaude sent a messenger to give her word that he would be safe, if he came over to talk. The king kept the letter, to give back to her.",
+        "you are losing": "The king was losing. Isaude sent a messenger to ask if he wanted someone to speak for him at the trial.",
         "few are left": "There weren't many left on either side. Isaude looked round for somebody who still agreed with her."
       },
       "endings": {
-        "win": "Isaude said that you had to give her a trial. You asked her if your father had been given one like that, and she began to explain. You killed her before she had finished.",
-        "they leave": "Isaude tried to leave by the back gate, dressed as a farmer. You knew her voice, because she was arguing with the guard. You gave her back her letter, and you killed her.",
-        "loss": "Isaude held your trial there in the wheat, and it took as long as your father's had. She killed you with her own hand, and then she wrote down that it had been fair.",
-        "you leave": "You led your army home. Isaude sent a letter after you, to say that you had been found guilty and that she could wait. You had it nailed to your door, so that you wouldn't forget.",
-        "draw": "Neither army could go on. Isaude said that the case wasn't closed. You told her that for once she was right."
+        "win": "Isaude said that the king had to give her a trial. The king asked if his father had been given one like that, and she began to explain. The king killed her before she had finished.",
+        "they leave": "Isaude tried to leave by the back gate, dressed as a farmer. The king knew her voice, because she was arguing with the guard. He gave her back her letter, and he killed her.",
+        "loss": "Isaude held the trial there in the wheat, and it took as long as his father's had. She killed the king with her own hand, and then she wrote down that it had been fair.",
+        "you leave": "The king led his army home. Isaude sent a letter after him, to say that he had been found guilty and that she could wait. The king had it nailed to his door, so that he wouldn't forget.",
+        "draw": "Neither army could go on. Isaude said that the case wasn't closed. The king told her that for once she was right."
       }
     },
     "osmund": {
@@ -511,7 +511,7 @@
       "pronoun": "he",
       "history": [
         {
-          "text": "Carrow is ruled by Osmund. He is old now, and he has never lost a battle. He is also the man who brought you up.",
+          "text": "Carrow is ruled by Osmund. He is old now, and he has never lost a battle. He is also the man who brought up the king of Arden.",
           "scene": {
             "action": "commander",
             "ground": "theirPalace",
@@ -519,7 +519,7 @@
           }
         },
         {
-          "text": "When you were six, raiders killed your parents. Osmund took you into his own palace. He taught you to ride, and to fight, and to win at war with wooden soldiers on the floor.",
+          "text": "When the king was six, raiders killed his parents. Osmund took the boy into his own palace. He taught him to ride, and to fight, and to win at war with wooden soldiers on the floor.",
           "scene": {
             "action": "memory",
             "ground": "theirPalace",
@@ -530,7 +530,7 @@
           }
         },
         {
-          "text": "Last winter a dying soldier told you who had sent the raiders. It was Osmund. He had wanted a child who would give him Arden one day. You have come to take the valley, and to kill him.",
+          "text": "Last winter a dying soldier told the king who had sent the raiders. It was Osmund. He had wanted a child who would give him Arden one day. Now the king has come to take the valley, and to kill Osmund.",
           "scene": {
             "action": "watch",
             "ground": "yourPalace",
@@ -541,55 +541,55 @@
       "asides": [
         {
           "when": "youLose",
-          "text": "Osmund had seen {v} die, and now he watched to see what you would do. He had taught you to count to ten before you gave an order. You got as far as four."
+          "text": "Osmund had seen {v} die, and now he watched to see what the king would do. He had taught the king to count to ten before giving an order. The king got as far as four."
         },
         {
           "when": "theyLose",
-          "text": "They told Osmund about {v}, and he only nodded. He had always told you that soldiers were made of wood."
+          "text": "They told Osmund about {v}, and he only nodded. He had always told the king that soldiers were made of wood."
         },
         {
           "when": "theyAttack",
-          "text": "You knew that attack. Osmund had shown it to you on the palace floor. You were six, and he had let you win, because he wanted you to like him."
+          "text": "The king knew that attack. Osmund had shown it to him on the palace floor. The king was six, and Osmund had let him win, because he wanted the boy to like him."
         },
         {
           "when": "youAttack",
-          "text": "Osmund watched your people come, and nodded, as if he were still teaching you. Then he saw your face, and he stopped."
+          "text": "Osmund watched the king's people come, and nodded, as if he were still teaching him. Then he saw the king's face, and he stopped."
         },
         {
           "when": "quiet",
-          "text": "For a while nobody moved, and the two of you looked at each other across the valley. You noticed that you were standing just as he did. You put your hands somewhere else."
+          "text": "For a while nobody moved, and the king and Osmund looked at each other across the valley. The king noticed that he was standing just as Osmund did. He put his hands somewhere else."
         },
         {
           "when": "youLose",
-          "text": "You turned away after {v} died, so that nobody would see your face. It was Osmund who had taught you to do that. He knew what it meant, and he smiled."
+          "text": "The king turned away after {v} died, so that nobody would see his face. It was Osmund who had taught him to do that. Osmund knew what it meant, and smiled."
         },
         {
           "when": "theyCastle",
-          "text": "Osmund went in behind the wall slowly, and somebody had to help him with the step. You didn't feel sorry for him. It surprised you."
+          "text": "Osmund went in behind the wall slowly, and somebody had to help him with the step. The king didn't feel sorry for him, and that surprised the king."
         },
         {
           "when": "quiet",
-          "text": "You tried to remember your mother's voice, and you couldn't. You could only remember Osmund's, telling you that you were safe now."
+          "text": "The king tried to remember his mother's voice, and he couldn't. He could only remember Osmund's, telling him that he was safe now."
         }
       ],
       "turns": {
-        "you kill first": "It was the first death of the day, and it was one of his. Osmund nodded, as he used to when you got something right.",
-        "they kill first": "It was the first death of the day, and it was one of yours. Osmund told you, quite kindly, where you had gone wrong.",
-        "they are in danger": "It was the first time that day that Osmund had been in danger himself. He said that he had taught you too well.",
-        "you are in danger": "It was the first time that day that your own life had been in danger. Osmund told you to stop and come home.",
-        "their queen dies": "Carrow's queen was Osmund's wife. She had sung to you when you were small. You wondered how much she had known, and now you would never find out.",
-        "your queen dies": "Osmund had danced with Eleanor at your wedding. He had her killed all the same. You looked at him, and there was nothing left of the boy he had brought up.",
-        "ten are dead": "Ten soldiers were dead now, {yourDead} of yours and {theirDead} of his. Osmund told somebody to stop counting.",
-        "you are winning": "You were winning. Osmund sent you one of the old wooden soldiers. You broke it, and sent it back.",
-        "you are losing": "You were losing. Osmund sent a messenger to say that you could still be his son. You sent back your parents' names.",
-        "few are left": "There weren't many left on either side. The games on the palace floor had always ended like this, and he had always won them."
+        "you kill first": "It was the first death of the day, and it was one of Osmund's. Osmund nodded, as he used to when the king was a boy and got something right.",
+        "they kill first": "It was the first death of the day, and it was one of the king's. Osmund told him, quite kindly, where he had gone wrong.",
+        "they are in danger": "It was the first time that day that Osmund had been in danger himself. He said that he had taught the king too well.",
+        "you are in danger": "It was the first time that day that the king's own life had been in danger. Osmund told him to stop and come home.",
+        "their queen dies": "Carrow's queen was Osmund's wife. She had sung to the king when he was small. He wondered how much she had known, and now he would never find out.",
+        "your queen dies": "Osmund had danced with Eleanor at the king's wedding. He had her killed all the same. The king looked at Osmund, and there was nothing left of the boy whom Osmund had brought up.",
+        "ten are dead": "Ten soldiers were dead now, {yourDead} of the king's and {theirDead} of Osmund's. Osmund told somebody to stop counting.",
+        "you are winning": "The king was winning. Osmund sent him one of the old wooden soldiers. The king broke it, and sent it back.",
+        "you are losing": "The king was losing. Osmund sent a messenger to say that he could still be his son. The king sent back the names of his parents.",
+        "few are left": "There weren't many left on either side. The games on the palace floor had always ended like this, and Osmund had always won them."
       },
       "endings": {
-        "win": "Osmund told you that he had loved you like a son. You believed him, and it didn't change anything. You said your mother's name and your father's name, and you killed him.",
-        "they leave": "Osmund was too old to run far. You found him sitting in your old room, with the wooden soldiers set out on the floor. He asked you for one last game. You killed him, and left them standing there.",
-        "loss": "Osmund came across the valley on foot, and it took him a long time. He told you that you had been a good boy. Then he killed you, as he had killed your parents, and Arden was his at last.",
-        "you leave": "You led your army home. Osmund called after you that you could always come back. That night you burned everything that he had ever given you.",
-        "draw": "Neither of you could win. Osmund said that nobody had ever drawn with him before, and he sounded proud. You told him that you would be back."
+        "win": "Osmund said that he had loved the king like a son. The king believed him, and it didn't change anything. The king said his mother's name and his father's name, and he killed Osmund.",
+        "they leave": "Osmund was too old to run far. The king found him sitting in the room where the king had slept as a boy, with the wooden soldiers set out on the floor. Osmund asked for one last game. The king killed him, and left them standing there.",
+        "loss": "Osmund came across the valley on foot, and it took him a long time. He told the king that he had been a good boy. Then Osmund killed the king, as he had killed his parents, and Arden was his at last.",
+        "you leave": "The king led his army home. Osmund called after him that he could always come back. That night the king burned everything that Osmund had ever given him.",
+        "draw": "Neither of them could win. Osmund said that nobody had ever drawn with him before, and he sounded proud. The king told him that he would be back."
       }
     },
     "friend": {
@@ -597,7 +597,7 @@
       "pronoun": "they",
       "history": [
         {
-          "text": "Carrow is ruled by Rival. You have known each other all your lives. Every summer the two courts met by the river, and the two of you fought with wooden swords.",
+          "text": "Carrow is ruled by Rival. Rival and the king of Arden have known each other all their lives. Every summer the two courts met by the river, and the two of them fought with wooden swords.",
           "scene": {
             "action": "commander",
             "ground": "theirPalace",
@@ -605,7 +605,7 @@
           }
         },
         {
-          "text": "In the year when you were both crowned, you cut a silver coin in two. Each of you kept one half, and promised that Arden and Carrow would never go to war.",
+          "text": "In the year when they were both crowned, they cut a silver coin in two. Each of them kept one half, and promised that Arden and Carrow would never go to war.",
           "scene": {
             "action": "meet",
             "ground": "river",
@@ -616,7 +616,7 @@
           }
         },
         {
-          "text": "Then the village burned. You sent a rider to ask why, and Rival answered that your own soldiers had done it. You have come to take the valley, and to kill Rival for the village and for the lie.",
+          "text": "Then the village burned. The king of Arden sent a rider to ask why, and Rival answered that Arden's own soldiers had done it. Now the king has come to take the valley, and to kill Rival for the village and for the lie.",
           "scene": {
             "action": "watch",
             "ground": "yourPalace",
@@ -627,7 +627,7 @@
       "asides": [
         {
           "when": "theyLose",
-          "text": "Rival looked at the place where {v} had fallen, and then across the wheat at you."
+          "text": "Rival looked at the place where {v} had fallen, and then across the wheat at the king."
         },
         {
           "when": "youLose",
@@ -639,19 +639,19 @@
         },
         {
           "when": "youAttack",
-          "text": "Your people asked if it was true that you and Rival had been friends. You said that it was, and told them to go on."
+          "text": "The king's people asked if it was true that he and Rival had been friends. The king said that it was, and told them to go on."
         },
         {
           "when": "quiet",
-          "text": "It was quiet enough to hear the river. You could have found the place on the bank where you used to fight, even in the dark."
+          "text": "It was quiet enough to hear the river. The king could have found the place on the bank where he and Rival used to fight, even in the dark."
         },
         {
           "when": "theyCastle",
-          "text": "Rival went in behind the wall. When you were children, there had never been a wall to hide behind."
+          "text": "Rival went in behind the wall. When Rival and the king were children, there had never been a wall to hide behind."
         },
         {
           "when": "youLose",
-          "text": "When {v} died, you took out your half of the coin. You looked at it for a moment, and put it away again."
+          "text": "When {v} died, the king took out his half of the coin. He looked at it for a moment, and put it away again."
         },
         {
           "when": "theyLose",
@@ -659,35 +659,35 @@
         },
         {
           "when": "youAttack",
-          "text": "With wooden swords, Rival had always seen you coming. You sent them forward all the same."
+          "text": "With wooden swords, Rival had always seen the king coming. The king sent them forward all the same."
         },
         {
           "when": "theyAttack",
-          "text": "Rival gave the order without looking at you. Perhaps it was easier like that."
+          "text": "Rival gave the order without looking at the king. Perhaps it was easier like that."
         },
         {
           "when": "quiet",
-          "text": "For a while nobody gave any orders. You wondered what Rival had done with the other half of the coin."
+          "text": "For a while nobody gave any orders. The king wondered what Rival had done with the other half of the coin."
         }
       ],
       "turns": {
-        "you kill first": "It was the first death of the day, and it was one of Carrow's. Until then, you and Rival could both have turned round and gone home.",
-        "they kill first": "It was the first death of the day, and it was one of yours. Whatever you and Rival had promised each other, it was over now.",
-        "they are in danger": "It was the first time that day that Rival had been in danger. With wooden swords, this was when one of you would have started to laugh.",
-        "you are in danger": "It was the first time that day that your own life had been in danger. Rival could have looked away, and didn't.",
-        "their queen dies": "Carrow's queen was dead. She had been there when the two of you cut the coin. Rival didn't say anything for a long time, and nobody dared to ask for orders.",
-        "your queen dies": "Eleanor was dead. That morning she had asked you if there was no other way, and you had told her that there wasn't. You had never wanted anything as much as you wanted to reach Rival now.",
-        "ten are dead": "Ten soldiers were dead now, {yourDead} of yours and {theirDead} of Rival's. You had promised each other that there would never be one.",
-        "you are winning": "You were winning. Rival sent a messenger to ask if you still remembered the wooden swords. You said that you did, and sent the messenger back.",
-        "you are losing": "You were losing. Rival sent a messenger to say that you could still go home. You asked if the people in the village could go home too.",
-        "few are left": "There weren't many left on either side. You could see Rival's face now, and Rival could see yours."
+        "you kill first": "It was the first death of the day, and it was one of Carrow's. Until then, Rival and the king could both have turned round and gone home.",
+        "they kill first": "It was the first death of the day, and it was one of the king's. Whatever Rival and the king had promised each other, it was over now.",
+        "they are in danger": "It was the first time that day that Rival had been in danger. With wooden swords, this was when one of the two would have started to laugh.",
+        "you are in danger": "It was the first time that day that the king's own life had been in danger. Rival could have looked away, and didn't.",
+        "their queen dies": "Carrow's queen was dead. She had been there when the two of them cut the coin. Rival didn't say anything for a long time, and nobody dared to ask for orders.",
+        "your queen dies": "Eleanor was dead. That morning she had asked the king if there was no other way, and he had told her that there wasn't. The king had never wanted anything as much as he wanted to reach Rival now.",
+        "ten are dead": "Ten soldiers were dead now, {yourDead} of the king's and {theirDead} of Rival's. The two of them had promised each other that there would never be one.",
+        "you are winning": "The king was winning. Rival sent a messenger to ask if he still remembered the wooden swords. The king said that he did, and sent the messenger back.",
+        "you are losing": "The king was losing. Rival sent a messenger to say that he could still go home. The king asked if the people in the village could go home too.",
+        "few are left": "There weren't many left on either side. The king could see Rival's face now, and Rival could see the king's."
       },
       "endings": {
-        "win": "Rival's sword was on the ground, and this time it wasn't made of wood. Neither of you laughed. You killed Rival, and found half of a silver coin in the king's hand. You buried it with your own half.",
-        "they leave": "Rival turned back toward Carrow, and you went after your old friend. Nobody stood between the two of you any more. You killed Rival, and left your half of the coin on the grave.",
-        "loss": "Your sword was on the ground, and Rival asked if you remembered the wooden ones. You said that you did. Then Rival killed you, and stood there for a long time with both halves of the coin.",
-        "you leave": "You turned back toward Arden, and Rival came after you. Nobody stood between the two of you any more. Rival killed you, and left the other half of the coin on your grave.",
-        "draw": "Nobody could go on. You and Rival met in the middle of the wheat, and each of you held out half of a coin. They still fitted together. Then you both went home."
+        "win": "Rival's sword was on the ground, and this time it wasn't made of wood. Neither of them laughed. The king killed Rival, and found half of a silver coin in Rival's hand. He buried it with his own half.",
+        "they leave": "Rival turned back toward Carrow, and the king went after his old friend. Nobody stood between the two of them any more. The king killed Rival, and left his half of the coin on the grave.",
+        "loss": "The king's sword was on the ground, and Rival asked if he remembered the wooden ones. The king said that he did. Then Rival killed the king, and stood there for a long time with both halves of the coin.",
+        "you leave": "The king turned back toward Arden, and Rival came after him. Nobody stood between the two of them any more. Rival killed the king, and left the other half of the coin on the grave.",
+        "draw": "Nobody could go on. Rival and the king met in the middle of the wheat, and each of them held out half of a coin. The halves still fitted together. Then they both went home."
       }
     }
   },
@@ -697,10 +697,10 @@
       "time": "{enemy} was out of time. Carrow's army broke, and ran from {Y}.",
       "resign": "{enemy} gave the order to retreat. Carrow's army turned, and ran from {Y}."
     },
-    "loss": "Checkmate. You had nowhere left to go. In Arden they rang the bells for {Y}.",
+    "loss": "Checkmate. {Y} had nowhere left to go. In Arden they rang the bells for him.",
     "you leave": {
-      "time": "You were out of time, and you gave up the valley.",
-      "resign": "You gave the order to retreat, and Carrow took the valley."
+      "time": "{Y} was out of time, and gave up the valley.",
+      "resign": "{Y} gave the order to retreat, and Carrow took the valley."
     },
     "draw": "Nobody could win this battle, and both sides stopped fighting."
   }

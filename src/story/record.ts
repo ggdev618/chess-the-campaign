@@ -13,7 +13,7 @@ export interface BattleRecord {
 export function makeRecord(story: Story, sans: string[]): BattleRecord {
   if (!story.outcome) throw new Error('The battle is not over');
   const texts = (kind: string) => story.entries.filter((e) => e.kind === kind).map((e) => e.text);
-  const how = { win: 'You won', loss: 'You lost', draw: 'A draw' }[story.outcome];
+  const how = { win: 'The king won', loss: 'The king lost', draw: 'A draw' }[story.outcome];
   const moments: BattleRecord['moments'] = [];
   for (const entry of story.entries) {
     if (entry.untold || ['opening', 'ending', 'after'].includes(entry.kind)) continue;
@@ -23,7 +23,7 @@ export function makeRecord(story: Story, sans: string[]): BattleRecord {
   }
   return {
     title: story.war.title,
-    subtitle: `${how} against King ${story.enemy.name}. You were ${story.you === 'white' ? 'White' : 'Black'}.`,
+    subtitle: `${how} against King ${story.enemy.name}. Arden played ${story.you === 'white' ? 'White' : 'Black'}.`,
     opening: texts('opening'), moments: moments.filter(Boolean), ending: [...texts('ending'), ...texts('after')],
   };
 }

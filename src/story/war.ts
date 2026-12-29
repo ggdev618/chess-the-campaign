@@ -70,7 +70,7 @@ export type CommanderStory = z.infer<typeof Commander>;
 const WarFile = z.strictObject({
   id: z.string(),
   title: z.string(),
-  /** {Y} is you: "King" and the name that was typed in. First the two kingdoms, then who the enemy is, then your queen, then the start. */
+  /** {Y} is the player's king: "King" and the name that was typed in, or "the king". First the two kingdoms, then who the enemy is, then your queen, then the start. */
   opening: z.array(Shown).min(1),
   queen: Shown,
   closing: Shown,
@@ -112,9 +112,9 @@ const PIECES = ['pawn', 'knight', 'bishop', 'rook', 'queen'] as const;
  * Some sentences say exactly what is done, so they decide what the scene shows. Others are only right if the two they are
  * about are in the same place, or aren't, or if one is far enough from the other to need a bow, or isn't.
  */
-const Line = z.union([Text, z.strictObject({ text: Text, act: z.enum(['tower', 'plant', 'walk', 'watch', 'lantern', 'sneak', 'dungeon']).optional(), role: z.array(z.enum(PIECES)).optional(), where: z.enum(['together', 'apart']).optional(), range: z.enum(['near', 'far']).optional() })])
+const Line = z.union([Text, z.strictObject({ text: Text, act: z.enum(['tower', 'plant', 'walk', 'watch', 'sneak', 'dungeon']).optional(), role: z.array(z.enum(PIECES)).optional(), where: z.enum(['together', 'apart']).optional(), range: z.enum(['near', 'far']).optional() })])
   .transform((line): Line => (typeof line === 'string' ? { text: line } : line));
-export interface Line { text: string; act?: 'tower' | 'plant' | 'walk' | 'watch' | 'lantern' | 'sneak' | 'dungeon' | undefined; role?: (typeof PIECES)[number][] | undefined; where?: 'together' | 'apart' | undefined; range?: 'near' | 'far' | undefined }
+export interface Line { text: string; act?: 'tower' | 'plant' | 'walk' | 'watch' | 'sneak' | 'dungeon' | undefined; role?: (typeof PIECES)[number][] | undefined; where?: 'together' | 'apart' | undefined; range?: 'near' | 'far' | undefined }
 const MovesFile = z.record(z.enum([...ACTS, ...WHYS, ...AFTERS]), z.array(Line).min(1));
 export type MoveTexts = Record<Kind, Line[]>;
 

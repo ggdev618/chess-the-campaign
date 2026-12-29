@@ -137,7 +137,7 @@ export class SelectScreen {
           el('div', { class: 'stepper' }, step(-LEVEL_STEP, 'Lower level'), el('output', {}, String(level)), step(LEVEL_STEP, 'Higher level')),
           el('span', { class: 'hint' }, `${lowestLevel(commander)} to ${highestLevel(commander)}, on the Lichess blitz scale`)),
         this.clock(),
-        this.options('You play', 'side', SIDES),
+        this.options('The king plays', 'side', SIDES),
         this.options('Story', 'story', STORY, () => this.render()),
         ...(this.setup.story !== 'off' ? [nameField(this.setup.king, (king) => { this.setup = { ...this.setup, king }; })] : []),),
       start, note);
@@ -151,7 +151,7 @@ export class SelectScreen {
       el('h1', {}, 'A friend'),
       el('p', { class: 'who' }, 'You get a link to send. The game starts when your friend opens it.'),
       el('p', { class: 'plays' }, 'Each of you is told the war from your own side, and the enemy king has the name that the other one typed in.'),
-      el('div', { class: 'settings' }, this.clock(), this.options('You play', 'side', SIDES), nameField(this.setup.king, (king) => { this.setup = { ...this.setup, king }; }, 'In the story your friend fights against this king.', true)),
+      el('div', { class: 'settings' }, this.clock(), this.options('The king plays', 'side', SIDES), nameField(this.setup.king, (king) => { this.setup = { ...this.setup, king }; }, 'In the story your friend fights against this king.', true)),
       el('button', { type: 'button', class: 'primary', onclick: () => { const king = this.setup.king.trim(); if (nameless(king, note)) return; remember(king); this.onInvite({ ...this.setup, king }); } }, 'Get a link'), note);
   }
 

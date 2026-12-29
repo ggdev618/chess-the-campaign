@@ -11,7 +11,7 @@ import type { Cast, ThreadKind } from './people.ts';
 import { ACTION, PLAIN, type Action, type Near, type Person, type Scene } from './scene.ts';
 import { Told } from './told.ts';
 import { BAR, forQuiet, rate } from './rating.ts';
-import { called, inWords, TITLE, Words, type Foe, type Who } from './words.ts';
+import { called, inWords, KING, TITLE, Words, type Foe, type Who } from './words.ts';
 import type { Act, After, Kind, Line, MoveTexts, Why } from './war.ts';
 
 /** One thing that a passage says, for whoever checks it. */
@@ -351,7 +351,7 @@ export class Battle {
     if (move.check && !foes.some(({ id }) => id === foe.id)) foes = [...foes.slice(0, 1), foe];
     if (action === 'mourn') return { action, actor, friends: [], foes: [], dead: this.person(act!.who.q!) };
     // Whoever the act isn't about stays out of the picture.
-    if (['walk', 'watch', 'lantern', 'plant', 'sneak', 'tower', 'dungeon', 'withdraw'].includes(action)) return { action, actor, friends: [], foes: [] };
+    if (['walk', 'watch', 'plant', 'sneak', 'tower', 'dungeon', 'withdraw'].includes(action)) return { action, actor, friends: [], foes: [] };
     return { action, actor, friends, foes, ...inLine };
   }
   person(id: PieceId): Person {
@@ -366,7 +366,7 @@ export class Battle {
     const yours = colorOf(id) === this.you;
     const role = past.roleOf(id);
     const lines: { about?: string; text: string }[] = [];
-    if (role !== 'king') lines.push({ text: yours ? 'One of yours' : `One of ${enemy.name}'s` });
+    if (role !== 'king') lines.push({ text: yours ? "One of the king's" : `One of ${enemy.name}'s` });
     const partner = cast.partner(id);
     if (partner) {
       const { across, texts } = cast.bondOf(id)!;
@@ -386,12 +386,12 @@ export class Battle {
     const role = this.past.roleOf(id);
     if (role !== 'king') return called(role, this.cast.name(id));
     const name = this.kingName(colorOf(id) === this.you);
-    return name === 'You' ? 'King' : name;
+    return name === 'The king' ? 'King' : name;
   }
   private kingName(yours: boolean): string { return yours ? this.yourName : called('king', this.words.enemy.shown); }
   /** "Pawn Edda, Queen Eleanor and Knight Corin" */
   private list(ids: PieceId[]): string {
-    const names = ids.map((id) => (this.past.roleOf(id) === 'king' && colorOf(id) === this.you ? 'you' : this.label(id)));
+    const names = ids.map((id) => (this.past.roleOf(id) === 'king' && colorOf(id) === this.you ? KING : this.label(id)));
     return names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names[0]!;
   }
 }

@@ -38,13 +38,22 @@ export interface Part {
   holds?: { item: Item; since: number };
   /** Carries the lantern. */
   lit?: boolean;
+  /** On a horse, and on which side of it whoever they fight is. */
+  rides?: 'right' | 'left';
+  /** When they lose the saddle, and which way the horse runs then. */
+  thrown?: number;
+  bolts?: number;
+  /** On foot, with their horse standing here. */
+  waits?: { at: Spot; face: number };
+  /** Against somebody on a horse. */
+  up?: boolean;
   /** Only there from, or until, this moment. */
   since?: number;
   until?: number;
 }
 export interface View { from: Three; at: Three; fov: number }
-/** Begins at a moment, and moves slowly from one view to the other until the next cut. */
-export type Cut = [since: number, start: View, end: View];
+/** Begins at a moment, and moves slowly from one view to the other until the next cut. A `long` way is begun and ended gently. */
+export type Cut = [since: number, start: View, end: View, long?: true];
 export type Prop =
   | { what: 'grave'; black: boolean; at: Spot; since?: number }
   | { what: 'standard'; black: boolean; at: Spot; since?: number }
@@ -82,6 +91,13 @@ const ease = (v: View, by: Three, closer = 1): View => ({
 /** In a long cloak, somebody lying curled up is only a heap of cloth. */
 const CLOAKED: ReadonlySet<Role> = new Set(['king', 'queen', 'bishop']);
 const REACH: Record<Role, number> = { pawn: 1.6, knight: 1.3, bishop: 1.6, rook: 1.2, queen: 1.45, king: 1.45 };
+/** What a knight does on horseback. For everything else they get down. */
+const RIDDEN: ReadonlySet<Scene['action']> = new Set(['walk', 'kill', 'withdraw', 'face', 'join', 'guard', 'block', 'shield', 'escape', 'threaten', 'open', 'commander', 'stand', 'meet', 'vista', 'mate', 'truce']);
+/** And here the horse stands by. */
+const WAITING: ReadonlySet<Scene['action']> = new Set(['pray', 'rest', 'grieve', 'over', 'mourn', 'together', 'find', 'grave', 'plant']);
+/** How much higher a rider's face is, and how much farther off the camera has to be. */
+export const SADDLE = 0.84;
+const FARTHER = 1.3;
 /** Most scenes begin far off, for this long, while whoever it is about comes into view. */
 const FAR = 2.6;
 
@@ -99,9 +115,9 @@ export function comeIn({ deed = 0, cuts }: Shot, lead: number): number {
 }
 /** `lead` is how long it takes to say why, before anything is done, and `lane` how near to the camera people run. */
 export function shoot(scene: Scene, random: () => number, wides: View[], lead = 0, floor: (x: number, z: number) => number = () => 0, lane = LANE): Shot {
-  const told = direct(scene, random, wides, lane, setOf(scene) === 'tower', floor);
+  const told = direct(scene, random, wides, lane, setOf(scene) === 'tower');
   // Whoever has a long way to run sets out while the reason is still being told, so that the deed comes with its words.
-  const shot = wait(told, scene, wides, told.deed ? Math.max(0, lead + WORDS - told.deed) : lead, floor);
+  const shot = calm(wait(told, scene, wides, told.deed ? Math.max(0, lead + WORDS - told.deed) : lead, floor));
   if (setOf(scene) !== 'tower') return shot;
   // Nobody walks off the edge.
   const inside = ([x, z]: Spot): Spot => { const far = Math.hypot(x, z); return far > 3.7 ? [(x / far) * 3.7, (z / far) * 3.7] : [x, z]; };
@@ -112,6 +128,18 @@ export function shoot(scene: Scene, random: () => number, wides: View[], lead = 
   return shot;
 }
 
+/** No picture is left before there has been time to look at it, unless something is hidden by the cut. */
+const LOOK = 2.5;
+function calm(shot: Shot): Shot {
+  const hidden = shot.parts.flatMap(({ steps, since, until }) => [since, until, ...steps.flatMap((step) => (step.jump || step.carry ? [step.from] : []))]);
+  const cuts: Cut[] = [];
+  for (const one of shot.cuts) {
+    const before = cuts.at(-1);
+    if (before && !before[3] && !one[3] && one[0] - before[0] < LOOK && !hidden.some((when) => when !== undefined && Math.abs(when - one[0]) < 0.3)) continue;
+    cuts.push(one);
+  }
+  return { ...shot, cuts };
+}
 /** While the reason is told, you see the place, then whoever it is about, then the one who is going to act. */
 function wait(shot: Shot, { actor, foes, friends }: Scene, wides: View[], lead: number, floor: (x: number, z: number) => number): Shot {
   if (lead < 1.2 || shot.alone) return shot;
@@ -119,12 +147,13 @@ function wait(shot: Shot, { actor, foes, friends }: Scene, wides: View[], lead: 
   const wide = wides.at(-1)!;
   const first = s < 0 ? wide : { from: [-wide.from[0], wide.from[1], wide.from[2]] as Three, at: [-wide.at[0], wide.at[1], wide.at[2]] as Three, fov: wide.fov };
   const cuts: Cut[] = [[0, first, ease(first, [0, 0, 0], 0.93)]];
-  const seen = [foes[0], friends[0], actor].flatMap((one) => shot.parts.find(({ person }) => person.id === one?.id) ?? []).slice(0, Math.max(0, Math.floor((lead - 2.4) / 2.6)));
-  seen.forEach(({ at: [x, z], face, person }, i) => {
+  const many = Math.max(0, Math.floor((lead - 3) / 3.8));
+  const seen = (many === 1 ? [actor] : many === 2 ? [foes[0] ?? friends[0], actor] : [foes[0], friends[0], actor]).flatMap((one) => shot.parts.find(({ person }) => person.id === one?.id) ?? []).slice(0, many);
+  seen.forEach(({ at: [x, z], face, person, rides }, i) => {
     const turn = Math.sin(face) * 0.9;
-    const high = floor(x, z) + (person.role === 'king' ? 1.6 : 1.54);
-    const view: View = { from: [x + turn, high, z + 2.3], at: [x, high - 0.1, z], fov: 34 };
-    cuts.push([2.4 + (i * (lead - 2.4)) / seen.length, view, ease(view, [0, 0, 0], 0.88)]);
+    const high = floor(x, z) + (person.role === 'king' ? 1.6 : 1.54) + (rides ? SADDLE : 0);
+    const view: View = { from: [x + turn, high, z + (rides ? 2.8 : 2.3)], at: [x, high - 0.1, z], fov: 34 };
+    cuts.push([3 + (i * (lead - 3)) / seen.length, view, ease(view, [0, 0, 0], 0.88)]);
   });
   return {
     ...shot, length: shot.length + lead, ...(shot.deed && { deed: shot.deed + lead }), ...(shot.dip && { dip: shot.dip + lead }), ...(shot.blow && { blow: shot.blow + lead }),
@@ -132,16 +161,61 @@ function wait(shot: Shot, { actor, foes, friends }: Scene, wides: View[], lead: 
     parts: shot.parts.map((one) => ({
       ...one, ...(one.stance === 'carry' && { stance: 'stand' as const }),
       steps: [...(one.stance === 'carry' ? [{ from: lead - 0.3, over: 0.4, stance: 'carry' as const }] : []), ...one.steps.map((step) => ({ ...step, from: step.from + lead }))],
-      ...(one.since && { since: one.since + lead }), ...(one.until && { until: one.until + lead }), ...(one.holds && { holds: { ...one.holds, since: one.holds.since + lead } }),
+      ...(one.thrown && { thrown: one.thrown + lead }), ...(one.since && { since: one.since + lead }), ...(one.until && { until: one.until + lead }), ...(one.holds && { holds: { ...one.holds, since: one.holds.since + lead } }),
     })),
     ...(shot.props && { props: shot.props.map((prop) => ({ ...prop, ...(prop.since !== undefined && { since: prop.since + lead }), ...('until' in prop && prop.until !== undefined && { until: prop.until + lead }) }) as Prop) }),
   };
 }
 
-function direct(scene: Scene, random: () => number, wides: View[], lane: number, high: boolean, floor: (x: number, z: number) => number): Shot {
+/** Cameras that already know who is on a horse, or that show the whole place. */
+const settled = new WeakSet<View>();
+function direct(scene: Scene, random: () => number, wides: View[], lane: number, high: boolean): Shot {
+  const shot = stage(scene, random, wides, lane, high);
+  const { actor } = scene;
+  const riders = shot.parts.filter(({ rides }) => rides);
+  if (riders.length && scene.action !== 'kill') apart(shot, riders);
+  if (WAITING.has(scene.action) && actor.role === 'knight' && !high) {
+    const s = actor.yours ? -1 : 1;
+    const me = shot.parts.find(({ person }) => person.id === actor.id);
+    const [x, z] = me?.steps.findLast(({ to, jump }) => to && !jump)?.to ?? me?.at ?? [0, 0];
+    if (me) me.waits = { at: [x + s * 1.75, z - 1.5], face: toward(-s, 0.5) };
+  }
+  if (!riders.length) return shot;
+  const back = (view: View): View => {
+    const at: Three = [view.at[0], view.at[1] + 0.3, view.at[2]];
+    return { from: view.from.map((n, i) => at[i]! + (n - view.at[i]!) * FARTHER) as Three, at, fov: view.fov };
+  };
+  return { ...shot, cuts: shot.cuts.map((one): Cut => (settled.has(one[1]) ? one : [one[0], back(one[1]), settled.has(one[2]) ? one[2] : back(one[2]), ...one.slice(3) as [true?]])) };
+}
+/** A horse is long. Whoever rides keeps farther from the enemy, and nobody stands where a horse is. */
+function apart(shot: Shot, riders: Part[]): void {
+  const move = (part: Part, dx: number, dz: number) => {
+    const shift = ([x, z]: Spot): Spot => (Math.abs(x) < 4 ? [x + dx, z + dz] : [x, z]);
+    part.at = shift(part.at);
+    for (const step of part.steps) if (step.to) step.to = shift(step.to);
+  };
+  const last = ({ at, steps }: Part): Spot => steps.findLast(({ to }) => to)?.to ?? at;
+  for (const rider of riders) move(rider, rider.person.yours ? -0.7 : 0.7, -0.3);
+  const placed: Part[] = [...riders.slice(0, 1)];
+  for (const part of shot.parts) {
+    if (placed.includes(part)) continue;
+    const [x, z] = last(part);
+    for (const other of placed) {
+      if (!other.rides && !part.rides) continue;
+      const [a, b] = last(other);
+      if (Math.abs(x - a) < (part.rides && other.rides ? 2.3 : 1.35) && Math.abs(z - b) < 0.9) { move(part, 0, b + (z < b - 0.25 ? -0.95 : 0.95) - z); break; }
+    }
+    placed.push(part);
+  }
+}
+function stage(scene: Scene, random: () => number, wides: View[], lane: number, high: boolean): Shot {
   const { actor, friends, foes, dead } = scene;
   /** The side the actor belongs to: -1 is the left. */
   const s = actor.yours ? -1 : 1;
+  const rides = ({ id, role }: Person) => role === 'knight' && !high && RIDDEN.has(scene.action) && scene.bow !== id;
+  /** Whoever fights somebody on a horse stands nearer to the camera than the horse does. */
+  const hand = actor.yours ? 'right' as const : 'left' as const;
+  const settle = (view: View): View => { settled.add(view); return view; };
   const pick = <T>(...options: T[]): T => options[Math.floor(random() * options.length)]!;
   const between = (low: number, high: number) => low + (high - low) * random();
   /** Across the picture toward the enemy, turned a little to the camera. */
@@ -154,24 +228,33 @@ function direct(scene: Scene, random: () => number, wides: View[], lane: number,
   /** From the side: both of them in full. */
   const side = (x = 0, far = 5.1, up = 1.35): View => ({ from: [x + s * between(-0.5, 0.9), up, far], at: [x, 1.02, 0], fov: 35 });
   /** From behind the actor's shoulder, looking at whoever they are up against. */
-  const over = (x = 0): View => ({ from: [x + s * 2.5, 1.75, 3.1], at: [x - s * 0.55, 1.05, -0.25], fov: 36 });
+  const over = (x = 0): View => ({ from: [x + s * 2, 1.72, 3.8], at: [x - s * 0.4, 1.04, -0.2], fov: 36 });
   /** From near the ground, looking up. */
   const low = (x = 0): View => ({ from: [x - s * 0.9, 0.42, 4.1], at: [x + s * 0.1, 1.18, 0], fov: 37 });
   const cut = (since: number, view: View, closer = 0.93): Cut => [since, view, ease(view, [0, 0, 0], closer)];
   const push = (view: View, closer = 0.93): Cut[] => [cut(0, view, closer)];
   /** The whole place, with people small in it. */
   const mirror = (v: View): View => (s < 0 ? v : { from: [-v.from[0], v.from[1], v.from[2]], at: [-v.at[0], v.at[1], v.at[2]], fov: v.fov });
-  const wide = (since = 0): Cut => cut(since, mirror(pick(...wides)), 0.9);
+  const wide = (since = 0): Cut => cut(since, settle({ ...mirror(pick(...wides)) }), 0.9);
   /** Head and shoulders, from a little in front. */
-  const close = ([x, z]: Spot, up = 1.5, turn = -s * 0.7): View => ({ from: [x + turn, up + 0.04, z + 1.95], at: [x, up - 0.04, z], fov: 33 });
+  const close = ([x, z]: Spot, up = 1.5, turn = -s * 0.7, who = actor): View => {
+    if (!rides(who)) return settle({ from: [x + turn, up + 0.04, z + 1.95], at: [x, up - 0.04, z], fov: 33 });
+    const [y, a, b] = [up + SADDLE, x + (who.yours ? -0.7 : 0.7), z - 0.3];
+    return settle({ from: [a + turn * 1.7, y + 0.02, b + 2.7], at: [a - s * 0.15, y - 0.2, b], fov: 34 });
+  };
 
-  const part = (person: Person, at: Spot, face: number, stance: StanceName, steps: Step[] = [], more: Partial<Part> = {}): Part => ({ person, at, face, stance, steps, ...more });
+  const part = (person: Person, at: Spot, face: number, stance: StanceName, steps: Step[] = [], more: Partial<Part> = {}): Part => ({ person, at, face, stance, steps, ...(rides(person) && { rides: hand }), ...more });
   /** Whoever is watching from farther back. */
   const watcher = (person: Person, x = -s * 2.2, z = -1.35): Part => part(person, [x, z], toward(person.yours ? 1 : -1, 0.7), 'still');
-  const body = (person: Person, at: Spot): Part => part(person, at, toward(between(-1, 1), 1), person.role === 'rook' ? 'fallen' : CLOAKED.has(person.role) ? pick('fallen', 'prone') : pick('fallen', 'prone', 'aside'));
+  const body = (person: Person, at: Spot): Part => ({ ...part(person, at, toward(between(-1, 1), 1), person.role === 'rook' ? 'fallen' : CLOAKED.has(person.role) ? pick('fallen', 'prone') : pick('fallen', 'prone', 'aside')), rides: undefined });
   /** How somebody dies who is struck at `t`, and goes back from there. A big shield only leaves one way to fall. */
   const DEATH = 3.3;
-  const dies = (t: number, { role }: Person, [x, z]: Spot): Step[] => {
+  const THROWN = 0.42;
+  const falls = (t: number, who: Person): Partial<Part> => (rides(who) ? { thrown: t + THROWN, bolts: toward(-s, -0.35) } : {});
+  const dies = (t: number, who: Person, [x, z]: Spot): Step[] => {
+    const { role } = who;
+    // Out of the saddle, over the side of the horse and onto the ground.
+    if (rides(who)) return [{ from: t, over: 0.16, stance: 'hit', hard: true }, { from: t, over: 0.4, to: [x - s * 0.25, z] }, { from: t + THROWN + 0.02, over: 0.72, stance: 'fallen', hard: true }, { from: t + THROWN, over: 0.8, to: [x - s * 0.35, z + 1.0] }];
     const start: Step[] = [{ from: t, over: 0.14, stance: 'hit', hard: true }, { from: t, over: 0.55, to: [x - s * 0.4, z] }, { from: t + 0.32, over: 0.4, stance: 'reel' }, { from: t + 0.75, over: 0.6, to: [x - s * 0.55, z + 0.08] }];
     switch (role === 'rook' ? 'back' : CLOAKED.has(role) ? pick('back', 'front') : pick('back', 'front', 'aside')) {
       case 'back': return [...start, { from: t + 1.15, over: 0.55, stance: 'sag' }, { from: t + 1.7, over: 0.4, stance: 'seat', hard: true }, { from: t + 2.5, over: 0.8, stance: 'fallen' }];
@@ -181,45 +264,36 @@ function direct(scene: Scene, random: () => number, wides: View[], lane: number,
   };
   /** Comes a long way across the picture, and is there at `when`. */
   const comes = (to: Spot, when: number, far = 5.6): { at: Spot; steps: Step[] } => ({ at: [to[0] + s * far, to[1] + 0.3], steps: [{ from: 0, over: when, to }] });
-  /** A camera that runs beside somebody. `lead` is how far ahead of them it is. */
-  const follow = (since: number, [ax, az]: Spot, [bx, bz]: Spot, { lead = 1.5, far = 3.9, up = 0.95, fov = 40 } = {}): Cut => {
-    const way = Math.sign(bx - ax);
-    const view = (x: number, z: number): View => {
-      const ground = floor(x, z);
-      return { from: [x + way * lead, ground + up, z + far], at: [x + way * (lead - 1.15), ground + 1.02, z], fov };
-    };
-    return [since, view(ax, az), view(bx, bz)];
-  };
-  /** How long the run before a shot takes, and where it goes: across the whole place, and then beside the camera. */
-  const RUSH = 3.3;
-  const rush = (to: Spot, stance?: StanceName): { at: Spot; steps: Step[]; cuts: Cut[] } => {
+  /** How long a run lasts before a shot begins. It goes on into the shot, without a stop and without a cut. */
+  const RUSH = 2.2;
+  /** One long run from far off to `to`, which they reach at `there`, while the camera comes in slowly to where it is needed. */
+  const rush = (to: Spot, there: number, view: View, stance?: StanceName): { at: Spot; steps: Step[]; cuts: Cut[] } => {
     // The top of a tower is only a few steps wide.
-    if (high) return { at: [s * 3.6, 0.9], steps: [{ from: 0.9, over: RUSH - 0.9, to: [s * 2.9, 0.5] }, { from: RUSH, over: 0.01, to, jump: true }], cuts: [wide()] };
-    const [far, near, start, end]: Spot[] = [[s * 8.4, lane], [s * 0.4, lane], [s * 7.6, lane], [-s * 1.6, lane]];
-    const turn = 1.55;
+    if (high) return { at: [s * 3.6, 0.9], steps: [{ from: 0.6, over: there - 0.6, to }], cuts: [[0, { from: [view.from[0] + s * 0.8, view.from[1] + 0.3, view.from[2] + 1.6], at: view.at, fov: view.fov }, view, true]] };
+    const from = rides(actor) ? 0.6 : 0.1;
+    // The camera never goes faster than somebody walks. It looks at the runner from the first moment, and turns with them.
+    const far = Math.min(1, there * 0.115);
     return {
-      at: far!,
-      steps: [
-        { from: 0, over: 0.01, face: toward(-s, 0) }, ...(stance ? [{ from: turn + 0.1, over: 0.4, stance }] : []),
-        { from: 0.1, over: turn - 0.1, to: near!, steady: true }, { from: turn, over: 0.01, to: start!, jump: true }, { from: turn, over: RUSH - turn, to: end!, steady: true },
-        { from: RUSH, over: 0.01, to, jump: true }, { from: RUSH, over: 0.01, face: ahead },
-      ],
-      cuts: [wide(), follow(turn, start!, end!)],
+      at: [s * 12.8, lane],
+      steps: [{ from: 0, over: 0.01, face: toward(-s, 0) }, { from, over: there - from, to }, { from: Math.max(0.2, there - 1.6), over: 1.3, face: ahead }, ...(stance ? [{ from: 0.9, over: 0.6, stance }] : [])],
+      cuts: [[0, { from: [view.from[0] + s * 5.6 * far, view.from[1] + 0.75 * far, view.from[2] + 4 * far], at: [view.at[0] + s * 8.4, view.at[1] + 0.12, view.at[2] + 0.4], fov: view.fov + 2 }, view, true]],
     };
   };
   /** Puts a long run in front of a shot, for whoever the scene is about. Everybody else waits. */
   const after = (shot: Shot, charge?: StanceName): Shot => {
     const me = shot.parts.find(({ person, stance }) => person.id === actor.id && stance === 'carry');
-    const by = me ? RUSH : FAR;
-    const run = me && rush(me.at, charge);
+    // The first thing they do is to get there: the run ends where that ends.
+    const last = me?.steps.find(({ to }) => to);
+    const by = last ? RUSH : FAR;
+    const run = me && last && rush(last.to!, by + last.from + last.over, shot.cuts[0]![1], charge);
     return {
       ...shot, length: shot.length + by, deed: by + 1, ...(shot.dip && { dip: shot.dip + by }),
-      cuts: [...(run ? run.cuts : [wide()]), ...shot.cuts.map(([since, ...views]): Cut => [since + by, ...views])],
+      cuts: [...(run ? run.cuts : [wide()]), ...shot.cuts.map(([since, ...views], i): Cut => [i === 0 && run ? Math.min(by + last!.from + last!.over + 0.7, (shot.cuts[1]?.[0] ?? Infinity) + by - 0.1) : since + by, ...views])],
       parts: shot.parts.map((one) => {
-        const steps = one.steps.map((step) => ({ ...step, from: step.from + by }));
+        const steps = one.steps.filter((step) => !(run && step === last)).map((step) => ({ ...step, from: step.from + by }));
         return {
-          ...one, ...(one === me && { at: run!.at }), steps: one === me ? [...run!.steps, ...steps] : steps,
-          ...(one.since && { since: one.since + by }), ...(one.until && { until: one.until + by }),
+          ...one, ...(run && one === me && { at: run.at }), steps: run && one === me ? [...run.steps, ...(last!.stance || last!.face !== undefined ? [{ ...last!, to: undefined, from: last!.from + by } as Step] : []), ...steps] : steps,
+          ...(one.thrown && { thrown: one.thrown + by }), ...(one.since && { since: one.since + by }), ...(one.until && { until: one.until + by }),
         };
       }),
       ...(shot.props && { props: shot.props.map((prop) => ({ ...prop, ...(prop.since !== undefined && { since: prop.since + by }), ...('until' in prop && prop.until !== undefined && { until: prop.until + by }) }) as Prop) }),
@@ -253,25 +327,18 @@ function direct(scene: Scene, random: () => number, wides: View[], lane: number,
     }
     case 'walk': {
       const stop: Spot = [s * 0.4, 0.1];
-      const run = rush([s * 4.2, 0.6]);
-      const there = RUSH + (high ? 1.2 : 0.8);
+      const there = high ? 2.8 : 4.2;
+      const view = pick(low(stop[0]), side(stop[0], 4.4), { from: [s * 2.6, 1.7, 3.4], at: [-s * 1.2, 1.3, -1.5], fov: 42 } as View);
+      const run = rush(stop, there, view);
       return {
-        parts: [part(actor, run.at, ahead, 'carry', [...run.steps, { from: RUSH, over: there - RUSH + 0.2, to: stop }, { from: there, over: 0.7, stance: 'stand' }, { from: there + 1.1, over: 1.4, face: toward(-s, -0.25) }])],
-        cuts: [...run.cuts, cut(RUSH, pick(low(stop[0]), side(stop[0], 4.4), { from: [s * 2.6, 1.7, 3.4], at: [-s * 1.2, 1.3, -1.5], fov: 42 })), cut(there + 2, close(stop))], length: there + 3.2,
+        parts: [part(actor, run.at, ahead, 'carry', [...run.steps, { from: there - 0.1, over: 0.8, stance: 'stand' }, { from: there + 1.1, over: 1.4, face: toward(-s, -0.25) }])],
+        cuts: [...run.cuts, cut(there + 0.8, view), cut(there + 3, close(stop))], length: there + 5.2,
       };
     }
     case 'watch': {
       const stop: Spot = [s * 0.7, -0.2];
       return alone(stop, [{ from: 3.3, over: 0.8, stance: 'stand', face: toward(-s, -0.35) }, { from: 4.6, over: 0.8, stance: 'look' }, { from: 7.4, over: 0.8, stance: 'stand' }],
         [cut(0, side(s * 1.2, 5.4)), cut(3.2, { from: [s * 3.4, 1.9, 3.2], at: [-s * 3, 1.5, -5], fov: 46 }, 0.88), cut(6.6, close(stop, 1.55))], 8, { carry: 'free' }, 3.4, 3.2);
-    }
-    case 'lantern': {
-      const stop: Spot = [s * 0.3, 0];
-      const { at } = comes(stop, 4.2);
-      return {
-        parts: [part(actor, at, ahead, 'light', [{ from: 0, over: 4.2, to: stop }, { from: 4.5, over: 1.0, stance: 'raise', face: toward(-s, 0.75) }, { from: 6.6, over: 1.4, face: toward(-s * 0.2, 1) }], { lit: true, carry: 'free' })],
-        cuts: [wide(), cut(3.7, low(stop[0])), cut(6.5, close(stop, 1.55, s * 0.5))], length: 8,
-      };
     }
     case 'find': {
       const stop: Spot = [s * 0.25, 0.25];
@@ -427,7 +494,7 @@ function direct(scene: Scene, random: () => number, wides: View[], lane: number,
         return {
           parts: [
             part(actor, [s * 9.5, lane], aim, 'lower', [{ from: 0, over: 1.9, to: here!, steady: true }, { from: 1.9, over: 1.1, stance: 'draw' }, { from: shot + 0.05, over: 0.4, stance: 'lower' }], { carry: 'bow' }),
-            part(victim!, there!, back, 'stand', [{ from: 1.6, over: 1, face: toward(s * 0.2, 1) }, { from: 3.6, over: 0.6, face: look(there!, here!) }, ...dies(shot + 0.32, victim!, there!)]),
+            part(victim!, there!, back, 'stand', [{ from: 1.6, over: 1, face: toward(s * 0.2, 1) }, { from: 3.6, over: 0.6, face: look(there!, here!) }, ...dies(shot + 0.32, victim!, there!)], falls(shot + 0.32, victim!)),
             ...others.map((one) => watcher(one, -s * 3.6)),
           ],
           props: [{ what: 'arrow', black: !actor.yours, from: [here![0] - s * 0.9, 1.5, here![1]], to: [there![0], 1.32, there![1]], since: shot, over: 0.32, until: shot + 0.4 }],
@@ -436,42 +503,44 @@ function direct(scene: Scene, random: () => number, wides: View[], lane: number,
         };
       }
       const reach = REACH[actor.role] + (victim!.role === 'rook' || victim!.role === 'knight' ? 0.15 : 0);
-      const at: Spot = [-s * 0.45, 0];
-      const near: Spot = [at[0] + s * reach, 0.05];
+      const [mine, theirs] = [rides(actor), rides(victim!)];
+      // Somebody on a horse passes alongside whoever they fight, and not over them.
+      const at: Spot = mine ? [-s * 0.45, 0.55] : theirs ? [-s * 0.45, -0.4] : [-s * 0.45, 0];
+      const near: Spot = mine ? [at[0] + s * (theirs ? 1.25 : 0.8), -0.42] : theirs ? [at[0] + s * 1.05, 0.58] : [at[0] + s * reach, 0.05];
       // They meet, each of them strikes once, and then it is over.
-      const [met, first, answer, hit] = [4.4, 5.1, 6.1, 7.4];
-      const start = rush([s * 6, 0.7], 'point');
+      const [met, first, answer, hit] = [3.7, 4.4, 5.5, 6.9];
       const away = (from: Spot, by: number): Spot => [from[0] + by, from[1]];
+      const view = side(0, 4.9);
+      const start = rush(away(near, s * 0.45), met, view, 'point');
       return {
         parts: [
           part(actor, start.at, ahead, 'carry', [
-            ...start.steps, { from: RUSH, over: met - RUSH, to: away(near, s * 0.45), face: toward(-s, 0.12) }, { from: met - 0.5, over: 0.45, stance: 'guard' },
+            ...start.steps, { from: met - 0.5, over: 0.45, stance: 'guard' },
             { from: first - 0.45, over: 0.35, stance: 'wind' }, { from: first - 0.2, over: 0.3, to: near }, { from: first - 0.05, over: 0.2, stance: 'strike', hard: true }, { from: first + 0.35, over: 0.35, stance: 'guard' },
             { from: answer, over: 0.25, to: away(near, s * 0.4) },
             { from: hit - 0.6, over: 0.4, stance: 'wind' }, { from: hit - 0.3, over: 0.32, to: near }, { from: hit - 0.15, over: 0.2, stance: 'strike', hard: true },
             { from: hit + 0.8, over: 0.9, stance: 'after' }, { from: hit + DEATH + 0.2, over: 1.1, stance: 'still' },
-          ]),
+          ], { up: theirs && !mine }),
           part(victim!, at, back, 'stand', [
             { from: met - 1.4, over: 0.45, stance: 'guard', face: toward(s, 0.15) },
             { from: first, over: 0.2, to: away(at, -s * 0.35) }, { from: answer - 0.5, over: 0.35, stance: 'wind' }, { from: answer - 0.2, over: 0.25, to: at }, { from: answer - 0.1, over: 0.2, stance: 'strike', hard: true }, { from: answer + 0.3, over: 0.35, stance: 'guard' },
             ...dies(hit, victim!, at),
-          ]),
+          ], { ...falls(hit, victim!), up: mine && !theirs }),
           ...others.map((one) => watcher(one)),
         ],
-        cuts: [...start.cuts, cut(RUSH, side(0, 4.9)), cut(first + 0.55, pick(over(s * 0.2), { from: [-s * 0.7, 0.62, 4.5], at: [0, 0.98, 0], fov: 36 })), cut(hit + 0.6, { from: [-s * 1.7, 0.95, 4.6], at: [-s * 0.85, 0.72, 0], fov: 39 }, 0.9)],
+        cuts: [...start.cuts, cut(met + 0.4, view, 0.97), cut(hit - 2.2, pick(over(s * 0.2), { from: [-s * 0.7, 0.62, 4.5], at: [0, 0.98, 0], fov: 36 }), 0.96), cut(hit + 1.4, { from: [-s * 1.1, 1.0, 4.7], at: [-s * 0.8, 0.74, 0], fov: 39 }, 0.93)],
         length: hit + DEATH + 1.6, blow: hit - 2.4, deed: hit,
       };
     }
     case 'withdraw': {
       // Turns round, and runs all the way back.
-      const [from, back_, off]: Spot[] = [[-s * 1.2, 0.2], [s * 0.6, lane], [s * 8.6, lane]];
       if (high) return after({ parts: [part(actor, [-s * 2.4, 0.1], ahead, 'guard', [{ from: 0.2, over: 0.4, face: toward(s, -0.3), stance: 'carry' }, { from: 0.5, over: 1.8, to: [s * 1.6, -0.4] }, { from: 2.2, over: 0.6, face: toward(-s, 0.55), stance: 'still' }])], cuts: push(side(0, 5.4), 0.96), length: 3 });
+      const [from, off]: Spot[] = [[-s * 1.2, 0.2], [s * 9.4, lane - 0.5]];
+      const view = side(-s * 0.4, 4.9);
       return {
-        parts: [part(actor, from!, ahead, 'guard', [
-          { from: 1.3, over: 0.35, face: toward(s, 0.15), stance: 'carry' }, { from: 1.6, over: 0.9, to: back_! }, { from: 2.5, over: 0.01, to: [-s * 0.4, lane], jump: true }, { from: 2.5, over: 1.6, to: off!, steady: true },
-          { from: 4.1, over: 0.01, to: [-s * 2.6, 0.5], jump: true }, { from: 4.1, over: 0.9, to: [s * 1.1, -0.3] }, { from: 5, over: 0.7, face: toward(-s, 0.45), stance: 'guard' },
-        ])],
-        cuts: [cut(0, side(-s * 0.4, 4.8)), follow(2.5, [-s * 0.4, lane], off!), cut(4.1, side(s * 0.4, 5.2), 0.96)], length: 6.4,
+        parts: [part(actor, from!, ahead, 'guard', [{ from: 1.2, over: 0.5, face: toward(s, 0.15), stance: 'carry' }, { from: 1.5, over: 3.1, to: off! }, { from: 4.7, over: 0.9, face: toward(-s, 0.45), stance: 'guard' }])],
+        // One long look after them, turning as fast as they run.
+        cuts: [[0, view, { from: [s * 4.6, 1.6, 6.4], at: [s * 8.5, 1.05, 0.6], fov: 37 }, true]], length: 6.4,
       };
     }
     case 'face':
@@ -525,7 +594,7 @@ function direct(scene: Scene, random: () => number, wides: View[], lane: number,
             part(foe, [-s * 4.4, -0.1], back, 'lower', [...aims(0), { from: 3.4, over: 0.9, stance: 'lower' }], { carry: 'bow' }),
             part(actor, [s * 6.2, 1.4], ahead, 'carry', [{ from: 0.3, over: 1.4, to: [s * 0.35, 0.2] }, { from: 1.5, over: 0.3, stance: 'guard', hard: true }]),
           ],
-          cuts: [cut(0, close([-s * 4.4, -0.1], 1.55, s * 1.1)), cut(1.3, { from: [s * 3.4, 1.8, 2.7], at: [-s * 2.2, 1.05, -0.2], fov: 36 })], length: 4.6,
+          cuts: [cut(0, close([-s * 4.4, -0.1], 1.55, s * 1.1, foe)), cut(1.3, { from: [s * 3.4, 1.8, 2.7], at: [-s * 2.2, 1.05, -0.2], fov: 36 })], length: 4.6,
         });
       }
       return after({
@@ -550,25 +619,24 @@ function direct(scene: Scene, random: () => number, wides: View[], lane: number,
         });
       }
       // The blow misses, or the arrow does. Then they run for it, as far as they can.
-      const [blow, turn, flat, gone] = [1.7, 2.0, 2.9, 4.7];
-      const [there, off]: Spot[] = [[-s * 0.1, 0.1], [s * 9, lane]];
+      const [blow, turn, gone] = [1.7, 2.0, 5.4];
+      const [there, off]: Spot[] = [[-s * 0.1, 0.1], [s * 11, lane - 0.3]];
       const at: Spot = shoots ? [-s * 4.6, -0.1] : [-s * 1.35, 0];
-      const arrow = (since: number, [x, z]: Spot): Prop => ({ what: 'arrow', black: !foe!.yours, from: [at[0] + s * 0.9, 1.5, at[1]], to: [x, 0.12, z], since, over: 0.36, until: since + 1.1 });
+      const arrow = (since: number, [x, z]: Spot): Prop => ({ what: 'arrow', black: !foe!.yours, from: [at[0] + s * 0.9, 1.5, at[1]], to: [x, 0.12, z], since, over: 0.36, until: since + 1.6 });
+      const view = side(shoots ? -s * 1.4 : -s * 0.3, shoots ? 6.4 : 5.4);
       return {
         parts: [
           part(foe!, shoots ? at : [-s * 6.8, 0.2], back, shoots ? 'lower' : 'point', shoots
             ? [{ from: 0.3, over: 0.9, stance: 'draw' }, { from: gone, over: 0.7, stance: 'lower' }]
             : [{ from: 0, over: blow - 0.4, to: at }, { from: blow - 0.7, over: 0.4, stance: 'wind' }, { from: blow - 0.15, over: 0.2, stance: 'strike', hard: true }, { from: blow + 0.5, over: 0.4, stance: 'carry' },
               // Goes after them for a while, and gives up.
-              { from: flat, over: 0.01, to: [-s * 3.3, lane - 0.2], jump: true }, { from: flat, over: gone - flat, to: [s * 6, lane - 0.2], steady: true }, { from: gone, over: 0.01, to: [-s * 1.2, lane], jump: true }, { from: gone, over: 0.5, to: [-s * 0.4, lane] }, { from: gone + 0.3, over: 0.6, stance: 'guard' }, { from: gone + 1.3, over: 0.7, stance: 'stand' }], shoots ? { carry: 'bow' } : {}),
+              { from: turn + 0.7, over: 2.1, to: [s * 3.4, 0.5] }, { from: turn + 2.7, over: 0.7, stance: 'guard' }, { from: gone, over: 0.9, stance: 'stand' }], shoots ? { carry: 'bow' } : {}),
           part(actor, there!, ahead, 'guard', [
-            { from: blow - 0.25, over: 0.3, to: [s * 0.55, 0.45] }, { from: turn - 0.1, over: 0.25, face: toward(s, 0.12), stance: 'carry' }, { from: turn, over: flat - turn, to: [s * 4.6, lane] },
-            { from: flat, over: 0.01, to: [-s * 1, lane], jump: true }, { from: flat, over: gone - flat, to: off!, steady: true },
-            { from: gone, over: 0.01, to: [s * 2.6, lane], jump: true }, { from: gone, over: 2.3, to: [s * 13.5, lane - 0.6], steady: true },
+            { from: blow - 0.25, over: 0.3, to: [s * 0.55, 0.45] }, { from: turn - 0.1, over: 0.4, face: toward(s, 0.12), stance: 'carry' }, { from: turn, over: gone - turn, to: off! }, { from: gone, over: 0.9, face: toward(-s, 0.3), stance: 'stand' },
           ]),
         ],
-        ...(shoots && { props: [arrow(blow, [s * 0.1, -0.2]), arrow(flat + 0.55, [s * 0.9, lane - 0.5]), arrow(flat + 1.25, [s * 4.1, lane + 0.3])] }),
-        cuts: [cut(0, side(shoots ? -s * 1.4 : -s * 0.3, shoots ? 6.4 : 5.4)), follow(flat, [-s * 1, lane], off!, { lead: -0.1, far: 5.2 }), cut(gone, { from: [-s * 2.9, 1.65, lane + 1.5], at: [s * 4, 1.0, lane - 0.4], fov: 38 }, 0.97)], length: gone + 2.4, deed: turn + 0.6,
+        ...(shoots && { props: [arrow(blow, [s * 0.1, -0.2]), arrow(turn + 1.15, [s * 2.2, lane - 0.9]), arrow(turn + 2.1, [s * 5.6, lane + 0.3])] }),
+        cuts: [[0, view, settle({ from: [s * 5, 1.7, 7], at: [s * 9.8, 1.0, 0.5], fov: 37 }), true]], length: gone + 2, deed: turn + 0.6,
       };
     }
     case 'threaten': {
@@ -694,7 +762,7 @@ function direct(scene: Scene, random: () => number, wides: View[], lane: number,
     case 'meet':
       return {
         parts: [part(actor, [s * 1.75, 0.75], toward(-s, -0.25), 'still', [{ from: 6, over: 1.2, face: toward(-s * 0.7, 1) }]), part(foes[0]!, [-s * 1.65, -0.4], toward(s, 0.6), 'still')],
-        cuts: [[0, { from: [4, 7.5, 24], at: [0, 3.4, -8], fov: 40 }, { from: [3, 4, 16], at: [0, 2.2, -5], fov: 40 }], cut(4.2, { from: [s * 3.6, 1.9, 4.2], at: [-s * 1.2, 1.25, -0.4], fov: 38 }), cut(7.6, close([-s * 1.65, -0.4], 1.62, s * 0.9))], length: 10,
+        cuts: [[0, { from: [4, 7.5, 24], at: [0, 3.4, -8], fov: 40 }, { from: [3, 4, 16], at: [0, 2.2, -5], fov: 40 }], cut(4.2, { from: [s * 3.6, 1.9, 4.2], at: [-s * 1.2, 1.25, -0.4], fov: 38 }), cut(7.6, close([-s * 1.65, -0.4], 1.62, s * 0.9, foes[0]!))], length: 10,
       };
   }
 }

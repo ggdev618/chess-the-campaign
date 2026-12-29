@@ -9,7 +9,7 @@ test('everything that two people are told in 100 games of random moves is true, 
   friendlyGames(0, 100, used);
   // Whoever gives up is dead on both screens.
   const { endings } = war.commanders[FRIEND]!;
-  expect([endings['they leave'], endings['you leave']].map((text) => /You killed Rival|Rival killed you/.exec(text)?.[0])).toEqual(['You killed Rival', 'Rival killed you']);
+  expect([endings['they leave'], endings['you leave']].map((text) => /The king killed Rival|Rival killed the king/.exec(text)?.[0])).toEqual(['The king killed Rival', 'Rival killed the king']);
   // Black's queen has another name, so what is said about yours is looked for as White hears it.
   complete(FRIEND, used);
 }, 90_000);

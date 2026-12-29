@@ -110,7 +110,7 @@ export class Story {
     this.asides = [...commander.asides];
     const friend = enemy.id === FRIEND;
     this.cast = new Cast(you, seeded(seed ^ 0xca57), friend ? [king, enemy.name] : [king], friend);
-    this.battle = new Battle({ you, yourName: king ? this.title : 'You', cast: this.cast, enemy: { name: commander.called, shown: friend ? enemy.name : commander.called, pronoun: commander.pronoun }, texts: MOVES, random: seeded(seed), game });
+    this.battle = new Battle({ you, yourName: king ? this.title : 'The king', cast: this.cast, enemy: { name: commander.called, shown: friend ? enemy.name : commander.called, pronoun: commander.pronoun }, texts: MOVES, random: seeded(seed), game });
     this.reader = new FactReader(game);
     this.random = seeded(seed ^ 0x5eed);
     if (!alone) this.other = new Story({ war, enemy: { id: FRIEND, name: king }, you: opposite(you), seed, game, king: enemy.name, alone: true });
@@ -258,9 +258,9 @@ export class Story {
     this.lastStock = ply;
     this.lastHeld = held;
     const { called } = this.commander;
-    const who = yours && theirs ? `By now you held ${yours}, and ${called} held ${theirs}.` : yours ? `By now you held ${yours}.` : `By now ${called} held ${theirs}.`;
+    const who = yours && theirs ? `By now the king held ${yours}, and ${called} held ${theirs}.` : yours ? `By now the king held ${yours}.` : `By now ${called} held ${theirs}.`;
     const [lost, killed] = [past.lost(this.you), past.lost(opposite(this.you))];
-    const cost = lost || killed ? ` You ${lost ? `had lost ${inWords(lost)} of your people` : "hadn't lost anybody"}, and ${called} ${killed ? `had lost ${inWords(killed)}` : "hadn't lost anybody"}.` : ' Nobody had been killed yet.';
+    const cost = lost || killed ? ` The king ${lost ? `had lost ${inWords(lost)} of his people` : "hadn't lost anybody"}, and ${called} ${killed ? `had lost ${inWords(killed)}` : "hadn't lost anybody"}.` : ' Nobody had been killed yet.';
     return { ply, kind: 'standing', text: this.battle.words.titled(who + cost), scene: this.aboutYou(), rating: BAR };
   }
 
@@ -420,7 +420,7 @@ export class Story {
     const { titled } = this.battle.words;
     const text = titled.call(this.battle.words, this.commander.endings[ending]);
     // One of the two kings dies, unless you got away or nobody won. Somebody who really plays is told the other side of it, so there nobody gets away.
-    const killed = text.search(/[^.?!]*\bkilled (him|her|you|King)\b/);
+    const killed = text.search(/[^.?!]*\bkilled (him|her|the king|King)\b/);
     const [before, after] = !loser ? [kings('truce', this.you, 'wheat'), kings('withdraw', this.you, 'wheat')]
       : ending === 'you leave' && killed < 0 ? [kings('withdraw', this.you, this.groundOfKing(game, this.you)), { ...this.aboutCommander(game), ground: 'theirPalace' as const }]
         : [kings('face', winner, this.groundOfKing(game, loser)), kings('kill', winner, this.groundOfKing(game, loser))];

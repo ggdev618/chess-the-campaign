@@ -2,7 +2,7 @@
 import { ConeGeometry, BoxGeometry, CapsuleGeometry, CatmullRomCurve3, CylinderGeometry, DoubleSide, Group, Mesh, MeshStandardNodeMaterial, PlaneGeometry, SphereGeometry, TubeGeometry, Vector3 } from 'three/webgpu';
 import { positionLocal, sin, uv, vec3 } from 'three/tsl';
 import type { Item } from '../story/scene.ts';
-import { clothesOf, helmet, weapon } from './gear.ts';
+import { clothesOf, kettle, weapon } from './gear.ts';
 import { beat } from './light.ts';
 import { cloth, inked } from './material.ts';
 
@@ -71,7 +71,7 @@ export function keepsake(item: Item): Group {
     add(new Mesh(new CylinderGeometry(0.027, 0.03, 0.05, 16, 1, true).translate(-0.036, 0.03, 0), leather));
     add(new Mesh(new BoxGeometry(0.14, 0.008, 0.052).translate(0, -0.021, 0), wood));
   } else {
-    helmet('pawn', all, clothesOf(false), (to, shape, material, x = 0, y = 0, z = 0) => { const mesh = new Mesh(shape, material); mesh.position.set(x, y, z); to.add(mesh); return mesh; });
+    kettle(all, clothesOf(false), (to, shape, material, x = 0, y = 0, z = 0) => { const mesh = new Mesh(shape, material); mesh.position.set(x, y, z); to.add(mesh); return mesh; });
   }
   all.scale.setScalar(item === 'helmet' ? 0.95 : 1.35);
   all.traverse((o) => { if (o instanceof Mesh) o.castShadow = o.receiveShadow = true; });
@@ -87,7 +87,7 @@ export function grave(black: boolean): Group {
   sword.rotation.x = Math.PI;
   sword.position.y = 0.78;
   const hat = new Group();
-  helmet('pawn', hat, w, (to, shape, material, x = 0, y = 0, z = 0) => { const mesh = new Mesh(shape, material); mesh.position.set(x, y, z); to.add(mesh); return mesh; });
+  kettle(hat, w, (to, shape, material, x = 0, y = 0, z = 0) => { const mesh = new Mesh(shape, material); mesh.position.set(x, y, z); to.add(mesh); return mesh; });
   hat.position.y = 0.77;
   hat.rotation.set(0.16, 0.5, 0.12);
   const earth = new Mesh(new SphereGeometry(1, 28, 12).scale(0.42, 0.13, 0.85).translate(0, -0.03, 0.75), w.leather);
@@ -99,7 +99,7 @@ export function grave(black: boolean): Group {
 /** A banner on a pole, moving in the wind. */
 export function standard(black: boolean): Group {
   const w = clothesOf(black);
-  const flag = cloth(black ? w.color : [0.3, 0.03, 0.26], { worn: 0.3 });
+  const flag = cloth(w.color, { worn: 0.3 });
   const share = uv().x;
   flag.positionNode = positionLocal.add(vec3(0, sin(share.mul(5).sub(beat.mul(3))).mul(share).mul(0.05), sin(share.mul(7).sub(beat.mul(4.4))).mul(share).mul(0.12)));
   const all = new Group().add(

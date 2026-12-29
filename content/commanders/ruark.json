@@ -4,7 +4,7 @@
   "homeLevel": 1600,
   "ratingShift": -25,
   "plays": "Attacks the king, gives up pieces to do it",
-  "who": "Your best general once. Killed the old king of Carrow and took his crown",
+  "who": "Once the best general in Arden. Killed the old king of Carrow and took his crown",
   "style": {
     "towardKing": 2.5,
     "sacrifice": 5,

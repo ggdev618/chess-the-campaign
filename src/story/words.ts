@@ -11,6 +11,8 @@ export const TITLE: Record<Role, string> = {
 };
 const NUMBER = ['none', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen'];
 export const inWords = (n: number): string => NUMBER[n]!;
+/** Your own king. The story never says "you": it is told about a king, and the other one always has a name. */
+export const KING = 'the king';
 export type Who = Record<string, PieceId | undefined>;
 const capital = (word: string): string => word[0]!.toUpperCase() + word.slice(1);
 /** What somebody is called: always what they are, and then their name. */
@@ -46,15 +48,15 @@ export class Words {
     this.enemy = enemy;
   }
 
-  whose(color: Color): string { return color === this.you ? 'your' : `${this.enemy.name}'s`; }
+  whose(color: Color): string { return color === this.you ? `${KING}'s` : `${this.enemy.name}'s`; }
   /** What a line may call the two sides. `color` is whoever has just moved. */
   sides(color: Color): Record<string, string> {
     const yours = color === this.you;
-    const { name, pronoun } = this.enemy;
+    const { name } = this.enemy;
+    const [s, f] = yours ? [KING, name] : [name, KING];
+    const { his, he, him, self } = THEY[yours ? 'he' : this.enemy.pronoun];
     return {
-      s: yours ? 'you' : name, S: yours ? 'your' : `${name}'s`, his: yours ? 'your' : THEY[pronoun].his, he: yours ? 'you' : pronoun, him: yours ? 'you' : THEY[pronoun].him, self: yours ? 'yourself' : THEY[pronoun].self,
-      swas: yours ? 'were' : 'was', k: yours ? 'you' : name,
-      f: yours ? name : 'you', was: yours ? 'was' : 'were', foes: yours ? `${name}'s` : 'your', E: name,
+      s, S: `${s}'s`, his, he, him, self, swas: 'was', k: s, f, was: 'was', foes: `${f}'s`, E: name,
       home: words(yours ? 'theirPalace' : 'yourPalace').place,
     };
   }
@@ -67,7 +69,7 @@ export class Words {
   /** The first time in a passage it is said which side somebody is on, unless they are yours. */
   private full(id: PieceId): string {
     const mine = colorOf(id) === this.you;
-    if (this.past.roleOf(id) === 'king') return mine ? 'you' : this.enemy.name;
+    if (this.past.roleOf(id) === 'king') return mine ? KING : this.enemy.name;
     return `${mine ? '' : `${THEIR_KINGDOM}'s `}${this.cast.name(id)}`;
   }
 
@@ -107,11 +109,9 @@ export class Words {
         return bond ? (bond.a === id ? bond.texts.bIs : bond.texts.aIs) : '';
       }
       if (part) {
-        // None of the lines are written to say "you" instead of "him".
-        if (king && colorOf(id) === this.you) clear = false;
         // Nobody is "her" before we know who she is.
         if (!seen.has(id)) clear = false;
-        return THEY[king ? this.enemy.pronoun : this.cast.pronoun(id)][part.toLowerCase() as 'he'];
+        return THEY[king ? (colorOf(id) === this.you ? 'he' : this.enemy.pronoun) : this.cast.pronoun(id)][part.toLowerCase() as 'he'];
       }
       if (seen.has(id)) return king ? this.full(id) : this.cast.name(id);
       seen.add(id);
@@ -125,11 +125,16 @@ export class Words {
   tidy(text: string): string {
     const { name, pronoun } = this.enemy;
     if (pronoun === 'they') text = text.replace(/\b(they) was\b/gi, '$1 were');
-    const { his } = THEY[pronoun];
-    // "Tobin sent one of Tobin's knights" becomes "Tobin sent one of his knights".
-    return this.titled(sentences(text).split(/(?<=[.?!] )/).map((sentence) => {
-      const first = sentence.search(new RegExp(`\\b${name}\\b(?!'s)`));
-      return first < 0 ? sentence : sentence.slice(0, first + name.length) + sentence.slice(first + name.length).replaceAll(`${name}'s`, his);
-    }).join(''));
+    // "Tobin sent one of Tobin's knights" becomes "Tobin sent one of his knights", unless "his" could mean the other king.
+    const once = (sentence: string, who: string, other: string, his: string): string => {
+      const first = sentence.search(new RegExp(`\\b${who}\\b(?!'s)`, 'i'));
+      if (first < 0) return sentence;
+      const end = first + who.length;
+      const rival = sentence.search(new RegExp(`\\b${other}\\b`, 'i'));
+      const until = rival < 0 ? sentence.length : rival < end ? end : rival;
+      return sentence.slice(0, end) + sentence.slice(end, until).replaceAll(`${who}'s`, his) + sentence.slice(until);
+    };
+    return this.titled(sentences(text).split(/(?<=[.?!] )/)
+      .map((sentence) => once(once(sentence, name, KING, THEY[pronoun].his), KING, name, THEY.he.his)).join(''));
   }
 }

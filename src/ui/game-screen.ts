@@ -25,10 +25,10 @@ export function describeEnd(end: GameEnd, you: Color, enemy: string): string {
   }
   const won = end.winner === you;
   switch (end.reason) {
-    case 'checkmate': return won ? `Checkmate. You beat ${enemy}.` : `Checkmate. ${enemy} wins.`;
-    case 'time': return won ? `${enemy} ran out of time. You win.` : `You ran out of time. ${enemy} wins.`;
-    case 'left': return won ? `${enemy} didn't come back. You win.` : `You were away too long. ${enemy} wins.`;
-    default: return won ? `${enemy} resigned. You win.` : `You resigned. ${enemy} wins.`;
+    case 'checkmate': return won ? `Checkmate. The king beat ${enemy}.` : `Checkmate. ${enemy} wins.`;
+    case 'time': return won ? `${enemy} ran out of time. The king wins.` : `The king ran out of time. ${enemy} wins.`;
+    case 'left': return won ? `${enemy} didn't come back. The king wins.` : `The king was away too long. ${enemy} wins.`;
+    default: return won ? `${enemy} resigned. The king wins.` : `The king resigned. ${enemy} wins.`;
   }
 }
 
@@ -89,7 +89,7 @@ export class GameScreen {
     const strip = (color: Color, name: string, extra: HTMLElement) => el('div', { class: 'strip' },
       el('div', {}, el('strong', {}, name), extra, this.taken[color]), this.clocks[color]);
     const theirs = strip(them, enemy, this.status);
-    const yours = strip(you, story && story.title !== 'the king' ? story.title : 'You', el('span', { class: 'status' }, you === 'white' ? 'White' : 'Black'));
+    const yours = strip(you, story && story.title !== 'the king' ? story.title : 'The king', el('span', { class: 'status' }, you === 'white' ? 'White' : 'Black'));
     this.strips = you === 'white' ? { white: yours, black: theirs } : { white: theirs, black: yours };
     this.status.dataset.about = about;
     this.list.setAttribute('aria-label', 'Moves');
@@ -297,7 +297,7 @@ export class GameScreen {
         ...(color === you && lead ? [el('span', { class: 'lead' }, `${lead > 0 ? '+' : '−'}${Math.abs(lead)}`)] : []));
       const said = mine.length ? `Taken: ${mine.map(({ role }) => role).join(', ')}.` : '';
       this.taken[color].setAttribute('role', 'img');
-      this.taken[color].setAttribute('aria-label', `${said}${color === you && lead ? ` You are ${Math.abs(lead)} ${lead > 0 ? 'ahead' : 'behind'}.` : ''}`.trim() || 'Nothing taken');
+      this.taken[color].setAttribute('aria-label', `${said}${color === you && lead ? ` The king is ${Math.abs(lead)} ${lead > 0 ? 'ahead' : 'behind'}.` : ''}`.trim() || 'Nothing taken');
     }
   }
 
@@ -343,7 +343,7 @@ export class GameScreen {
     // After the footer, because it changes how much room these have.
     this.list.scrollTop = this.list.scrollHeight;
     if (game.end) this.news.textContent = describeEnd(game.end, match.you, this.enemy);
-    else if (move) this.news.textContent = `${move.color === match.you ? 'You' : this.enemy}: ${move.san}`;
+    else if (move) this.news.textContent = `${move.color === match.you ? 'The king' : this.enemy}: ${move.san}`;
     return showing;
   }
 

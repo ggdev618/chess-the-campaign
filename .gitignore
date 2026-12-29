@@ -10,3 +10,9 @@ Reference Photos/
 .scans-cache/
 # The narrator, fetched by `npm run voice`
 .voice/
+# Recordings used by `npm run motion`
+.motion-cache/
+# Full-size models as they were downloaded. Only slimmed-down copies are published, with credit
+Models/
+# Downloads used by `npm run people`
+.people-cache/

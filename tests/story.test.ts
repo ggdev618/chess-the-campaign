@@ -8,6 +8,7 @@ import type { Claim } from '../src/story/battle.ts';
 import { FRIEND, Story, type Beat } from '../src/story/director.ts';
 import { falsePictures } from './onlooker.ts';
 import { FactReader, type Fact } from '../src/story/facts.ts';
+import { PEOPLE, THREADS } from '../src/story/people.ts';
 import { makeRecord, recordText } from '../src/story/record.ts';
 import { ENDINGS, MOVES, readMoves, readWar, textProblems, THE_VALLEY as war, TURNS } from '../src/story/war.ts';
 import moveTexts from '../content/moves.json';
@@ -33,7 +34,7 @@ function tell(moves: string, { you = 'white', commander = 'tobin', seed = 1, kin
   return { game, story, beats };
 }
 /** Nobody is ever called only by their name. */
-const asKing = (text: string) => text.replaceAll('{enemy}', 'Tobin').replaceAll('{Y}', 'the king').replace(/(?<!King )\bTobin\b/g, 'King Tobin').replace(/(?<!Queen )\bEleanor\b/g, 'Queen Eleanor');
+const asKing = (text: string) => text.replaceAll('{enemy}', 'Tobin').replaceAll('{Y}', 'the king').replace(/^t/, 'T').replace(/(?<!King )\bTobin\b/g, 'King Tobin').replace(/(?<!Queen )\bEleanor\b/g, 'Queen Eleanor');
 const record = ({ game, story }: ReturnType<typeof tell>) => recordText(makeRecord(story, game.moves.map((m) => m.san)));
 const last = ({ beats }: ReturnType<typeof tell>) => beats.at(-1)!.entries.map((e) => e.text);
 
@@ -102,9 +103,9 @@ describe('telling', () => {
     const about = (id: string) => { const { name, lines } = story.battle.describe(id); return [name, ...lines.map((one) => [one.about, one.text].filter(Boolean).join(' '))].join('. '); };
     expect(about('black-b8')).toMatch(/^Knight \w+\. One of King Tobin's\. .*Has killed Pawn \w+/);
     expect(about('black-b8')).toMatch(/Attacked by Queen Eleanor/);
-    expect(about('white-a1')).toMatch(/^Castle \w+\. One of yours\. .*(Protected by|Hasn't moved yet)/);
+    expect(about('white-a1')).toMatch(/^Castle \w+\. One of the king's\. .*(Protected by|Hasn't moved yet)/);
     expect(about('black-e8')).toMatch(/^King Tobin/);
-    expect(about('white-e1')).toMatch(/^You\b/);
+    expect(about('white-e1')).toMatch(/^The king\b/);
     expect(tell('e2e4', { king: 'Arthur' }).story.battle.label('white-e1')).toBe('King Arthur');
   });
   test('the river is on your left with either colour', () => {
@@ -170,7 +171,7 @@ describe('telling', () => {
     expect(falseClaims(game, story).join()).toContain('that Hob was killed is told again and again');
   });
   test('castling, en passant and promotion', () => {
-    expect(line('g1f3 a7a6 g2g3 a6a5 f1g2 a5a4 e1g1').text).toMatch(/^It wasn't safe to stay in the open\. You went behind the strongest wall of your palace/);
+    expect(line('g1f3 a7a6 g2g3 a6a5 f1g2 a5a4 e1g1').text).toMatch(/^It wasn't safe to stay in the open\. The king went behind the strongest wall of his palace/);
     expect(kinds(tell('e2e4 a7a6 e4e5 d7d5 e5d6'))).toContain('kills someone hurrying past');
     const crown = tell('e2e4 d7d5 e4d5 c7c6 d5c6 a7a6 c6b7 a6a5 b7a8q');
     expect(kinds(crown)).toContain('arrives');
@@ -285,9 +286,14 @@ describe('the writing', () => {
       const text = JSON.stringify(story);
       for (const [other, { called }] of Object.entries(war.commanders)) if (other !== id) expect(text).not.toContain(called);
       if (id !== FRIEND) expect(enemy(id).name).toBe(story.called);
-      // It could be anybody.
-      else for (const sentence of text.split(/(?<=[.?!"]) /)) if (/Rival/.test(sentence)) expect(sentence).not.toMatch(/\b(he|she|his|hers?|him)\b/i);
+      // It could be anybody. "He" is only ever the other one.
+      else for (const part of text.split('","')) if (!/the king/i.test(part)) for (const sentence of part.split(/(?<=[.?!"]) /)) if (/Rival/.test(sentence)) expect(sentence).not.toMatch(/\b(he|she|his|hers?|him)\b/i);
     }
+  });
+  test('the story is told about the king, and never says "you"', () => {
+    const texts = (from: unknown): string[] => (typeof from === 'string' ? [from] : from && typeof from === 'object' ? Object.values(from).flatMap(texts) : []);
+    const { yours, ...others } = PEOPLE;
+    for (const text of [...texts(war), ...texts(moveTexts), ...texts(others), ...texts(yours), ...texts(THREADS)]) if (/[ .]/.test(text) && !/^(your|their|you|our) \w+$/.test(text)) expect(text.replace('said thank you', '')).not.toMatch(/\b(you|yours?|yourself)\b/i);
   });
   test('text rules', () => {
     expect(textProblems('The wheat was ready. Nobody had come to cut it.')).toEqual([]);

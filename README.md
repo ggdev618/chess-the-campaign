@@ -11,7 +11,7 @@ npm run voice     # once, if you want a narrator: 326 MB
 npm run dev
 ```
 
-Type your name on the first screen, and the story calls you by it. The game opens with a cutscene that explains the war. While a scene plays it fills the window, the board is small and gray, and nobody can move. When it is your turn the board becomes large again. Clicking the picture or pressing Space skips a scene, and Skip intro skips the opening.
+Type your name on the first screen, and the story calls the king by it. The game opens with a cutscene that explains the war. While a scene plays it fills the window, the board is small and gray, and nobody can move. When it is your turn the board becomes large again. Clicking the picture or pressing Space skips a scene, and Skip intro skips the opening.
 
 ## Play a friend
 
@@ -49,7 +49,7 @@ Every sentence that is told has a scene of its own, with the words on the pictur
 - What a scene must show: `src/story/scene.ts`. It is chosen together with the sentence, so the two can't disagree, and `tests/onlooker.ts` checks that they don't
 - Where people stand, what they do, and where the camera is: `src/stage/shots.ts`
 - The places: `src/stage/places.ts`. Each has `wide` views, which show all of it
-- How people stand and move: `src/stage/stance.ts`. Armour and weapons: `src/stage/gear.ts`. Bows, ribbons, graves and banners: `src/stage/props.ts`
+- How people stand and move: `src/stage/stance.ts`. Bows, ribbons, graves and banners: `src/stage/props.ts`
 - Playing it all: `src/stage/stage.ts`. It also gets the other places ready during the opening, or while a scene is holding
 - Showing the scenes one after the other, with their words: `src/ui/theatre.ts`. How long each caption stays is `captions`
 - The large and the small board: `cinema` in `src/ui/game-screen.ts` and `src/ui/app.css`
@@ -58,7 +58,7 @@ To see any scene without playing a game, open one of these and click to play it 
 
 - http://localhost:5173/scene-test.html?scene=tower&actor=bishop&ground=yourForestTower
 - http://localhost:5173/scene-test.html?scene=dungeon&actor=pawn&ground=camp
-- http://localhost:5173/scene-test.html?scene=arrive&actor=queen&ground=yourPalace
+- http://localhost:5173/scene-test.html?scene=walk&actor=queen&ground=yourPalace
 - http://localhost:5173/scene-test.html?scene=vista&actor=pawn&ground=wheat
 - http://localhost:5173/scene-test.html?scene=kill&actor=knight&foes=pawn&ground=village&around=pawn:1:0,knight:0:-1
 
@@ -75,20 +75,18 @@ Fable reads the story. The Voice button mutes him during a game. The voice is [K
 
 Two recordings play at once: `calm` is always there, and `tense`, with the drums, comes in when somebody is in danger. `tools/make-music.ts` holds the notes and works out every sound, so there is no license to think about. It is written as a circle, so the end runs into the beginning. After changing it, run `npm run music`, which needs macOS. How loud they are, and when the drums come in: `src/ui/music.ts`. The Music button turns it off.
 
-## The look test
+## How it looks
 
-With `npm run dev` running, open http://localhost:5173/look-test.html. It is separate from the game: one soldier in a moonlit ruin, or in the older wheat field (Plain 3D), with buttons for the picture and the camera. The field also has a choice of light.
+Always daylight, natural light, about the year 1350. No fantasy: everybody wears what people of their rank wore then.
 
-- Colours and light for night, dawn, storm and dusk: `src/stage/light.ts`
-- Sky, grass, flowers, hills and castle: `src/stage/land.ts`
-- The soldier: `src/stage/soldier.ts`
-- The ruin, with its rocks, plants, ivy and paving: `src/stage/ruin.ts`
-- Loading the scanned rocks and plants: `src/stage/scans.ts`
-- The finish on each picture: `src/stage/filter.ts`. The ruin's look comes from its light and shapes, not from a drawn filter
+- **The people** are real bodies from [MakeHuman](http://www.makehumancommunity.org), in clothes that a cloth simulation has let fall on them. `npm run people` makes them again into `public/people` (it needs Python with `bpy`; see the top of `tools/make-people.ts`). What each piece wears: `tools/people/outfits.py`. Cloth, metal, skin, and the colours of both armies: `src/stage/person.ts`. Weapons and shields: `src/stage/gear.ts`
+- **The horses** that knights ride: `src/stage/horse.ts`, and `tools/people/horse.py` for the horse itself
+- **The places**: `src/stage/places.ts`, `src/stage/palace.ts` and `src/stage/ruin.ts`. Walls, towers, windows and roofs are built with `src/stage/masonry.ts`
+- **Behind them** are photographed landscapes, chosen in `tools/fetch-skies.ts` (`npm run skies`), with real trees in front, made with `tools/bake-trees.py` and `tools/pack-trees.ts`
+- **Light** for each place: `src/stage/light.ts`. The finish on the picture: `src/stage/filter.ts`
+- **Rocks and plants** are scans. `npm run scans` downloads them and slims them down into `public/scans`; add `-- name` for just one
 
-The rocks, stone surface, grass, ferns, nettles, weeds and shrubs are scans from [Poly Haven](https://polyhaven.com), which are CC0: free for any use, with no credit needed. `npm run scans` downloads them again and slims them down into `public/scans`; add `-- name` for just one. `npm run drape` works out how the cloak, cape and hood fall, and saves the result in `public/shapes`. Everything else is drawn by code.
-
-If the page runs slowly it lowers its own sharpness until it is smooth. `npm run look-shots -- folder` saves pictures of it. Adding `?style=plain&view=game&crowd=31` to the address puts 32 soldiers on the field, to test the speed.
+If the picture runs slowly it lowers its own sharpness until it is smooth.
 
 ## Changing a commander
 
@@ -102,9 +100,9 @@ Last tuning, December 28, 2026: 200 games each against plain Maia-3 at the comma
 
 ## Changing the story
 
-The story is you against the commander. For every move, `src/story/ideas.ts` lists what it did and why it might have been made, `src/story/chronicle.ts` remembers what has happened so far, `src/story/rating.ts` decides what is worth telling, `src/story/told.ts` remembers what has been said so that no point is made twice, and `src/story/director.ts` follows up deaths. There are four files to edit:
+The story is the king of Arden, whom you play, against the commander. It never says "you": it is always "the king". For every move, `src/story/ideas.ts` lists what it did and why it might have been made, `src/story/chronicle.ts` remembers what has happened so far, `src/story/rating.ts` decides what is worth telling, `src/story/told.ts` remembers what has been said so that no point is made twice, and `src/story/director.ts` follows up deaths. There are four files to edit:
 
-- `content/wars/the-valley.json` has the opening, and a story for each commander: what they did to you, asides, turning points, and five endings. Each part of the opening names the scene that is shown with it. `{Y}` is you, with your name.
+- `content/wars/the-valley.json` has the opening, and a story for each commander: what they did to the king, asides, turning points, and five endings. Each part of the opening names the scene that is shown with it. `{Y}` is the king, with your name.
 - `content/moves.json` has the sentences. Those that start with `why:` give a reason, and the others say what was done. `{a}` is who moved, `{v}` who died, `{x}` whoever the reason is about, `{at}` and `{to}` where, `{s}` whoever gave the order. `src/story/words.ts` fills the gaps. A line marked `range` is only for somebody `near` (within two squares, who fights hand to hand) or `far` (who shoots).
 - `content/people.json` has everybody's name, what is said when they die, and the bonds: pairs who belong together, and what happens when they meet, when one of them dies, and after the battle. Each game picks two pairs from your side and one across both armies.
 - `content/threads.json` has what a death leads to: somebody asks for the killer's name, goes after them, and gets there, comes too late, or dies trying.
@@ -123,6 +121,18 @@ If you add a sentence that claims something new, teach the witness to check it. 
 
 `src/story` must never import anything from the engines, and a test checks that.
 
+## How people move
+
+`src/stage/motion.ts` has three layers. **Steps** come from recordings of real people (`npm run motion` cuts them out again into `src/stage/gaits.json`) and are counted by the distance really covered, so a foot on the ground stays where it is. **Weight** makes the hips lead and the chest, head and hands follow, and swing a little past; it looks slightly ahead, so a blow still lands on time. **Standing still** is never quite still. What somebody does, and when, is still in `shots.ts` and `stance.ts`.
+
+An even picture matters more than a sharp one. `Stage.pace` counts the pictures that come late and lowers the sharpness if there are more than a few.
+
+The camera stays calm. A scene has as few cuts as possible, and no picture is left before there has been time to look at it (`LOOK` in `shots.ts`). Whoever runs is followed in one long take, which begins and ends gently. The camera glides from one shot to the next if they are close together, and only cuts if they aren't.
+
 ## Licenses
+
+Bodies, faces and hair are from MakeHuman and its community, the horse is by [Lyndon Daniels](https://opengameart.org/content/rigged-horse), cloth, metal and stone surfaces are from [ambientCG](https://ambientcg.com), and rocks, plants, trees and landscapes are from [Poly Haven](https://polyhaven.com). All of it is CC0: free for any use, with no credit needed.
+
+The recorded steps are from the motion capture library of Carnegie Mellon University (mocap.cs.cmu.edu), which is free for any use.
 
 Maia-3 is AGPL. Stockfish.js, chessops, the piece images and the part of the narrator that knows how words sound (eSpeak NG) are GPL. So the whole game is under the AGPL, version 3 or later: see `LICENSE`. Whoever puts it online has to offer its source code, and on GitHub Pages the first page links to it.

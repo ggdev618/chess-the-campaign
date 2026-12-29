@@ -10,7 +10,7 @@ export type Item = (typeof ITEMS)[number];
 
 export type Action =
   /** One person doing one thing. */
-  | 'walk' | 'watch' | 'lantern' | 'find' | 'plant' | 'pray' | 'rest' | 'sneak' | 'ford' | 'tower' | 'dungeon'
+  | 'walk' | 'watch' | 'find' | 'plant' | 'pray' | 'rest' | 'sneak' | 'ford' | 'tower' | 'dungeon'
   | 'withdraw' | 'face' | 'mourn' | 'join' | 'guard' | 'shield' | 'block' | 'escape' | 'threaten' | 'open' | 'kill' | 'cover' | 'crown' | 'mate' | 'leave' | 'truce' | 'meet'
   /** Two people who belong together: how it was before, together now, or in sight of each other from both sides. */
   | 'memory' | 'together' | 'across'
@@ -70,5 +70,5 @@ export const ACTION: Record<Act, Action> = {
 };
 /** If one of these also puts the commander in danger, that is the thing to show. */
 export const PLAIN: ReadonlySet<Action> = new Set([
-  'walk', 'watch', 'lantern', 'plant', 'sneak', 'tower', 'dungeon', 'withdraw', 'face', 'mourn', 'join', 'guard', 'escape', 'block',
+  'walk', 'watch', 'plant', 'sneak', 'tower', 'dungeon', 'withdraw', 'face', 'mourn', 'join', 'guard', 'escape', 'block',
 ]);
