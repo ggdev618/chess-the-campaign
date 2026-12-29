@@ -13,6 +13,15 @@ GIT_INDEX_FILE=$index git read-tree HEAD
 GIT_INDEX_FILE=$index git rm -q --cached --ignore-unmatch plan.md
 tree=$(GIT_INDEX_FILE=$index git write-tree)
 
+# Nothing goes out that has the name of whoever's computer this is in it, or their email address.
+for private in "$(basename "$HOME")" "$(git config user.email || true)"; do
+  if [ -n "$private" ] && found=$(git grep -il -F -e "$private" "$tree"); then
+    echo "Not published. These files have private details in them:" >&2
+    echo "$found" >&2
+    exit 1
+  fi
+done
+
 before=$(git rev-parse -q --verify refs/heads/public || true)
 if [ -n "$before" ] && [ "$(git rev-parse "$before^{tree}")" = "$tree" ]; then
   new=$before

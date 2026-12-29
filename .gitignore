@@ -16,3 +16,5 @@ Reference Photos/
 Models/
 # Downloads used by `npm run people`
 .people-cache/
+# Made by Python, with the names of folders on this computer inside
+__pycache__/
