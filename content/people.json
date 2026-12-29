@@ -1,0 +1,569 @@
+{
+  "bonds": [
+    {
+      "id": "sisters",
+      "a": {
+        "name": "Wren",
+        "role": "pawn",
+        "pronoun": "she"
+      },
+      "b": {
+        "name": "Isolde",
+        "role": "knight",
+        "pronoun": "she"
+      },
+      "are": "sisters",
+      "intro": "{A} and {B} are sisters. {B} had told {A} to stay at home. {A} came anyway, in an old pair of her sister's gloves. They hadn't spoken to each other since.",
+      "near": [
+        "Isolde looked at the gloves, and told Wren that she could keep them. It was the first thing that she had said to her all day.",
+        "Wren stood with her back against Isolde's back. Their mother had taught them to do that, in the kitchen, with spoons."
+      ],
+      "aDies": "Isolde was {where} when they told her that her little sister, Wren, was dead. She asked who had told her that she could come.",
+      "bDies": "Wren was {where} when they told her that her sister, Isolde, was dead. The last thing Wren had said to her was \"leave me alone\".",
+      "bothDead": "That was both sisters. You would have to tell their mother, and you didn't know how to begin.",
+      "aAvenges": "Wren did it in her sister's gloves. Afterwards she held them against her face.",
+      "bAvenges": "Isolde said her sister's name, once, and went on.",
+      "bothLive": "Wren and Isolde walked home side by side, arguing about which of them was hungrier.",
+      "aLives": "Wren walked home in her sister's gloves. They were too big for her.",
+      "bLives": "Isolde carried Wren's spear all the way home, and stood it behind their mother's door.",
+      "aIs": "her little sister",
+      "bIs": "her sister",
+      "aStill": "She was still wearing her sister's gloves.",
+      "bStill": "She hadn't said a word to anyone since they told her about Wren."
+    },
+    {
+      "id": "married",
+      "a": {
+        "name": "Bram",
+        "role": "rook",
+        "pronoun": "he"
+      },
+      "b": {
+        "name": "Maud",
+        "role": "knight",
+        "pronoun": "she"
+      },
+      "are": "married",
+      "intro": "{A} and {B} have been married for nineteen years. Before every battle they wish each other good night, in case. They had done it that morning, in front of everyone.",
+      "near": [
+        "Maud checked the straps on Bram's armour. She had done it that morning too. There was nothing wrong with them.",
+        "Bram had kept half of his bread for Maud. She said that she wasn't hungry, and then she ate it."
+      ],
+      "aDies": "Maud was {where} when she heard that her husband was dead. She asked to be told again. Then she put his ring on the hand that held the sword.",
+      "bDies": "Bram was {where} when he heard that his wife was dead. He put down his shield. Nobody had ever seen him do that in a battle.",
+      "bothDead": "Bram and Maud were both dead now. Somebody said that it was better that way, and somebody else told him to be quiet.",
+      "aAvenges": "Bram stood there for a long time, holding his shield over nobody.",
+      "bAvenges": "Maud told her husband about it, quietly, as if he were next to her.",
+      "bothLive": "That night Bram fell asleep in the middle of a sentence. Maud finished it for him.",
+      "aLives": "Bram said good night that evening, out loud, to the empty half of the tent.",
+      "bLives": "Maud had Bram's shield carried home. It took two people, and she walked in front of them.",
+      "aIs": "her husband",
+      "bIs": "his wife",
+      "aStill": "He had his wife's ring on a string round his neck.",
+      "bStill": "She was wearing her husband's ring on the hand that held the sword."
+    },
+    {
+      "id": "found",
+      "a": {
+        "name": "Piers",
+        "role": "pawn",
+        "pronoun": "he"
+      },
+      "b": {
+        "name": "Anselm",
+        "role": "bishop",
+        "pronoun": "he"
+      },
+      "are": "father and son, near enough",
+      "intro": "{B} found {A} on the palace steps seventeen years ago, in a bread basket, and brought him up. Now {A} was old enough to fight. {B} had begged him not to.",
+      "near": [
+        "Anselm put his hand on Piers's shoulder. He used to do that when Piers couldn't sleep.",
+        "Piers asked Anselm if he was afraid. Anselm said yes, and Piers looked happier."
+      ],
+      "aDies": "Anselm was {where} when he heard that Piers was dead. He knew every prayer for the dead by heart, and he couldn't remember one of them.",
+      "bDies": "Piers was {where} when he heard that Anselm was dead. He said the prayer himself. He had heard it often enough.",
+      "bothDead": "Piers and Anselm were both dead. There was nobody left who knew about the bread basket, apart from you.",
+      "aAvenges": "Piers knew what the old man would have said about it, and he was sorry.",
+      "bAvenges": "Anselm had never hurt anybody before that day.",
+      "bothLive": "Anselm walked home slowly. Piers pretended that he was tired too, so that they could stop and rest.",
+      "aLives": "Piers rang the chapel bell for Anselm. He rang it seventeen times.",
+      "bLives": "Anselm put the bread basket back on the palace steps, and left it there all winter.",
+      "aIs": "the boy he had brought up",
+      "bIs": "the man who had brought him up",
+      "aStill": "He had Anselm's prayer book inside his coat.",
+      "bStill": "He still couldn't remember the prayer."
+    },
+    {
+      "id": "gloves",
+      "a": {
+        "name": "Hob",
+        "role": "pawn",
+        "pronoun": "he"
+      },
+      "b": {
+        "name": "Jory",
+        "role": "pawn",
+        "pronoun": "he"
+      },
+      "are": "friends",
+      "intro": "{A} and {B} have been friends all their lives. They own one good coat between them, and they take turns. That day was {B}'s turn, but he had made {A} wear it.",
+      "near": [
+        "Hob tried to give the coat back to Jory. Jory said that he was too hot.",
+        "Jory told Hob the joke about the bishop and the goose. Hob had heard it a hundred times, and he laughed."
+      ],
+      "aDies": "Jory was {where} when he heard that Hob was dead. He asked if they had been careful with the coat. Then he sat down on the ground.",
+      "bDies": "Hob was {where} when he heard that Jory was dead. He was still wearing the coat. It wasn't even his turn.",
+      "bothDead": "Hob and Jory were both dead. Somebody laid the coat over the two of them. It was just big enough.",
+      "aAvenges": "Hob had thought that he would feel better.",
+      "bAvenges": "Jory's hands shook for a long time afterwards.",
+      "bothLive": "Hob and Jory walked home under one coat, each holding a sleeve.",
+      "aLives": "Hob wore the coat home. The next day he hung it on a nail, and he never put it on again.",
+      "bLives": "Jory told the joke about the goose at Hob's grave. He got to the end before he had to stop.",
+      "aIs": "his best friend",
+      "bIs": "his best friend",
+      "aStill": "He was still wearing the coat.",
+      "bStill": "He kept turning round to say something to Hob."
+    },
+    {
+      "id": "reading",
+      "a": {
+        "name": "Edda",
+        "role": "pawn",
+        "pronoun": "she"
+      },
+      "b": {
+        "name": "Rosamund",
+        "role": "rook",
+        "pronoun": "she"
+      },
+      "are": "teacher and pupil",
+      "intro": "{B} is the strongest person in your army, and she can't read. {A} is the smallest, and she is teaching her. They had got as far as the letter M. They were going to do N that evening.",
+      "near": [
+        "Edda drew an N in the dirt with her spear. Rosamund looked at it, and said the sound out loud.",
+        "Rosamund moved her big shield over a little, so that it covered Edda as well."
+      ],
+      "aDies": "Rosamund was {where} when they told her that Edda was dead. She wrote an E on the ground with her finger. She got it right the first time.",
+      "bDies": "Edda was {where} when they told her that Rosamund was dead. She had a page in her pocket with the letter N on it, for tomorrow.",
+      "bothDead": "Edda and Rosamund were both dead. In Edda's pocket there was a page for every letter, all the way to Z.",
+      "aAvenges": "Edda had needed both hands just to lift the spear.",
+      "bAvenges": "Rosamund hadn't raised her voice all day, and she didn't then.",
+      "bothLive": "Edda and Rosamund did the letter N by the fire that night. They did O as well, because it was easy.",
+      "aLives": "Edda carved Rosamund's name on the grave herself. She made the R bigger than the other letters.",
+      "bLives": "Rosamund found the rest of the letters in Edda's bag. She learned them by herself that winter, and it took her until spring.",
+      "aIs": "the girl who was teaching her to read",
+      "bIs": "her best pupil",
+      "aStill": "She still had the page with the letter N in her pocket.",
+      "bStill": "There was an E scratched on the inside of her shield."
+    },
+    {
+      "id": "promised",
+      "a": {
+        "name": "Tilda",
+        "role": "pawn",
+        "pronoun": "she"
+      },
+      "b": {
+        "name": "Lucan",
+        "role": "knight",
+        "pronoun": "he"
+      },
+      "are": "going to be married",
+      "intro": "{A} and {B} are getting married in the spring. Each of them wears a ribbon that belongs to the other. You were the only person they had told. You had promised to come.",
+      "near": [
+        "Lucan asked Tilda if she still wanted roses. She said that she wanted him to look where he was going.",
+        "Tilda tied the ribbon on Lucan's arm again, tighter. He asked what that was for. She said that it was so she could find him."
+      ],
+      "aDies": "Lucan was {where} when he heard that Tilda was dead. He told the messenger that there had been a mistake, and he was very polite about it.",
+      "bDies": "Tilda was {where} when she heard that Lucan was dead. Nobody knew why she had to sit down, except you.",
+      "bothDead": "Tilda and Lucan were both dead. You were the only one left who knew that there was going to be a wedding.",
+      "aAvenges": "Tilda didn't look at the body. She looked at the ribbon on her own arm.",
+      "bAvenges": "Lucan said something to Tilda that nobody else could hear.",
+      "bothLive": "Tilda and Lucan told everyone that night. It turned out that everyone had known for months.",
+      "aLives": "In the spring Tilda planted roses on Lucan's grave. She did it on the day that they had chosen.",
+      "bLives": "Lucan kept Tilda's ribbon. You saw it on his arm every day for the rest of your life.",
+      "aIs": "the woman he was going to marry",
+      "bIs": "the man she was going to marry",
+      "aStill": "She was still wearing his ribbon.",
+      "bStill": "He was still wearing her ribbon."
+    },
+    {
+      "id": "fire",
+      "a": {
+        "name": "Agnes",
+        "role": "bishop",
+        "pronoun": "she"
+      },
+      "b": {
+        "name": "Godric",
+        "role": "rook",
+        "pronoun": "he"
+      },
+      "are": "the one he saved, and the one who saved her",
+      "intro": "When Carrow's soldiers burned the village, {B} went into the fire and carried out {A}. His hands have never healed, and she changes the bandages every night.",
+      "near": [
+        "Agnes looked at Godric's hands, and tied one of the bandages again. He told her not to fuss.",
+        "Godric stood where the wind was, so that Agnes wouldn't have to."
+      ],
+      "aDies": "Godric was {where} when he heard that Agnes was dead. He had walked into a fire for her. This time he hadn't even been close.",
+      "bDies": "Agnes was {where} when she heard that Godric was dead. She still had his clean bandages in her bag.",
+      "bothDead": "Godric and Agnes were both dead. You had them put side by side, out of the wind.",
+      "aAvenges": "Agnes washed her hands afterwards, and then she washed them again.",
+      "bAvenges": "Godric's hands were bleeding through the bandages, and he hadn't noticed.",
+      "bothLive": "That night Agnes changed Godric's bandages, the same as always. She took longer over it than usual.",
+      "aLives": "Agnes still cut two clean bandages every evening. After a month she stopped.",
+      "bLives": "Godric learned to tie the bandages himself, with his teeth. He never did it as well as she had.",
+      "aIs": "the woman he had carried out of the fire",
+      "bIs": "the man who had carried her out of the fire",
+      "aStill": "She still had his clean bandages in her bag.",
+      "bStill": "His bandages had come loose, and there was nobody to tie them."
+    },
+    {
+      "id": "quarrel",
+      "a": {
+        "name": "Roland",
+        "role": "knight",
+        "pronoun": "he"
+      },
+      "b": {
+        "name": "Beatrix",
+        "role": "knight",
+        "pronoun": "she"
+      },
+      "are": "brother and sister",
+      "intro": "{A} and {B} are brother and sister. They stopped talking three years ago because of a dog. The dog has been dead for two of them. You had asked them both to end it before the battle, and neither of them had.",
+      "near": [
+        "Beatrix said good evening to Roland. He was so surprised that he said it back.",
+        "Roland told Beatrix that it had been a good dog. She said yes, it had."
+      ],
+      "aDies": "Beatrix was {where} when she heard that her brother, Roland, was dead. She said that they weren't close. Then she asked to be left alone.",
+      "bDies": "Roland was {where} when he heard that his sister, Beatrix, was dead. He had been going to say sorry that evening. He had worked out the words.",
+      "bothDead": "Roland and Beatrix were both dead. You put them next to each other, whether they liked it or not.",
+      "aAvenges": "Roland said that it was for the dog, and tried to laugh.",
+      "bAvenges": "Beatrix stood there until somebody led her away.",
+      "bothLive": "Roland and Beatrix sat at the same fire that night. By midnight they were arguing, and both of them looked happy about it.",
+      "aLives": "Roland got a dog that winter. He gave it his sister's name.",
+      "bLives": "Beatrix found a letter in Roland's bag, with her name on it. It only said sorry. He had started it nine times.",
+      "aIs": "her brother",
+      "bIs": "his sister",
+      "aStill": "He had worked out how to say sorry to her, and it was too late.",
+      "bStill": "She kept telling everyone that they hadn't been close."
+    }
+  ],
+  "across": [
+    {
+      "id": "brother",
+      "a": {
+        "name": "Nell",
+        "role": "pawn",
+        "pronoun": "she"
+      },
+      "b": {
+        "name": "Corin",
+        "role": "knight",
+        "pronoun": "he"
+      },
+      "are": "brother and sister",
+      "intro": "{A} fights for you, and her brother {B} fights for Carrow. He grew up on the other side of the valley. Their father had asked her for one thing, and that was to bring him home.",
+      "near": [
+        "Nell saw Corin, and called out his name. He turned his head. Then somebody gave him an order.",
+        "Corin was close enough to see that Nell had cut her hair. He lifted one hand, only a little."
+      ],
+      "aDies": "Corin was {where}. He saw them carry his sister, Nell, away. For a while he didn't seem to hear his orders.",
+      "bDies": "Nell was {where} when she heard that her brother, Corin, was dead. She had promised to bring him home, and she still meant to.",
+      "aKills": "It was her brother. Nell didn't know until his helmet came off.",
+      "bKills": "It was his sister. Corin knelt down, and he wouldn't let anyone else from Carrow touch her.",
+      "bothDead": "Nell and Corin were both dead, on different sides. Their father had only the two of them.",
+      "bothLive": "Nell waited at the edge of the field until it was nearly dark. Then Corin came, with his helmet under his arm.",
+      "aLives": "Nell took Corin home on a cart. She talked to him the whole way.",
+      "bLives": "Corin brought Nell's body to your camp himself. Nobody stopped him, and nobody spoke to him.",
+      "aIs": "his sister",
+      "bIs": "her brother"
+    },
+    {
+      "id": "twins",
+      "a": {
+        "name": "Lambert",
+        "role": "bishop",
+        "pronoun": "he"
+      },
+      "b": {
+        "name": "Ambrose",
+        "role": "bishop",
+        "pronoun": "he"
+      },
+      "are": "twins",
+      "intro": "{A} has a twin on the other side, {B}. Every evening they both say the same prayer at the same time, on opposite sides of the valley. You had found out by accident, and you had never told anyone.",
+      "near": [
+        "Lambert and Ambrose saw each other. It was like looking into a mirror, except for the colour of the cloth.",
+        "Ambrose made a small sign with his hand. Lambert made it back. It was from when they were boys."
+      ],
+      "aDies": "Ambrose was {where}. He stopped in the middle of a sentence and put his hand on his chest. It was some time before anyone told him about his twin.",
+      "bDies": "Lambert was {where} when he heard that his twin was dead. He said that he knew already.",
+      "aKills": "It was his twin. Lambert turned the body over, and saw his own face.",
+      "bKills": "It was his twin. Ambrose took off his own cloak and laid it over him.",
+      "bothDead": "Both of the twins were dead. They had been born in the same hour, and it had been nearly the same at the end.",
+      "bothLive": "That evening Lambert said the prayer, and stopped halfway to listen. Somewhere across the field, so did Ambrose.",
+      "aLives": "Lambert still says the prayer every evening. Now he says both halves.",
+      "bLives": "Ambrose sent his cloak back to Carrow the next morning. He didn't say where he was going.",
+      "aIs": "his twin",
+      "bIs": "his twin"
+    },
+    {
+      "id": "divided",
+      "a": {
+        "name": "Hugh",
+        "role": "rook",
+        "pronoun": "he"
+      },
+      "b": {
+        "name": "Sabine",
+        "role": "rook",
+        "pronoun": "she"
+      },
+      "are": "husband and wife",
+      "intro": "{A} fights for you, and his wife, {B}, fights for Carrow. When the war came, neither of them would leave home. They both still wear the ring.",
+      "near": [
+        "Hugh and Sabine saw each other over their shields. Each of them was wearing the ring.",
+        "Sabine shouted at Hugh to keep his shield up. He always let it drop on the left."
+      ],
+      "aDies": "Sabine was {where}. She had known the sound of that shield falling for twenty years. She didn't look round.",
+      "bDies": "Hugh was {where} when he heard that Sabine was dead. He had asked her to stay in Arden. He hadn't asked her twice.",
+      "aKills": "It was his wife. Hugh held her hand until it was cold.",
+      "bKills": "It was her husband. His shield had dropped on the left, the way it always did.",
+      "bothDead": "Hugh and Sabine were both dead. They had a house in the valley, halfway between the two kingdoms. It was empty now.",
+      "bothLive": "Sabine came across the valley that night. Hugh had left a light on for her.",
+      "aLives": "Hugh buried Sabine in the valley, halfway between the two kingdoms. He built the wall round it himself.",
+      "bLives": "Sabine asked for Hugh's body. She carried his shield home, and she let it drop on the left.",
+      "aIs": "her husband",
+      "bIs": "his wife"
+    },
+    {
+      "id": "father",
+      "a": {
+        "name": "Martin",
+        "role": "pawn",
+        "pronoun": "he"
+      },
+      "b": {
+        "name": "Davy",
+        "role": "pawn",
+        "pronoun": "he"
+      },
+      "are": "father and son",
+      "intro": "{A} is too old to fight. He came because his son, {B}, is in Carrow's army, and it was the only way to see him. He had brought him an apple from the tree at home.",
+      "near": [
+        "Martin saw Davy, and told him to stand up straight. Davy did it before he could stop himself.",
+        "Martin threw something to Davy across the gap. It was the apple. Davy ate it with his back to the others."
+      ],
+      "aDies": "Davy was {where} when he saw his father fall. He shouted at both sides to stop. Nobody did.",
+      "bDies": "Martin was {where} when he heard that Davy was dead. He asked if he could go home now.",
+      "aKills": "It was his son. Martin had taught him to hold a spear, and Davy had put his down.",
+      "bKills": "It was his father. Davy said that he hadn't known. He said it again and again.",
+      "bothDead": "Martin and Davy were both dead. The apples at their house would fall that year, and nobody would pick them up.",
+      "bothLive": "Martin and Davy went home by the same road. They didn't talk about it. They talked about the apples.",
+      "aLives": "Martin planted a tree for Davy. He knew that he wouldn't live to see the apples.",
+      "bLives": "Davy picked the apples by himself that year. He put the best one on his father's grave.",
+      "aIs": "his father",
+      "bIs": "his son"
+    }
+  ],
+  "yours": {
+    "pawn": [
+      {
+        "name": "Oswin",
+        "pronoun": "he",
+        "dead": "Oswin was sixteen. He had said eighteen, and you had known.",
+        "meet": "{A} had told you that he was eighteen. You hadn't believed him, and you had let him come."
+      },
+      {
+        "name": "Hilda",
+        "pronoun": "she",
+        "dead": "You had told Hilda that it would be over by dark. It wasn't even close.",
+        "meet": "{A} had asked you that morning if it would be over by dark. You had said yes."
+      },
+      {
+        "name": "Wat",
+        "pronoun": "he",
+        "dead": "They found the drawing in Wat's coat. You kept it. Somebody would have to take it back to his children, and tell them.",
+        "meet": "{A} had two small children, and he had shown you a drawing that one of them had made. It was of you. You had a very big head."
+      },
+      {
+        "name": "Joan",
+        "pronoun": "she",
+        "dead": "Joan had planted that wheat herself. You said that somebody would cut it for her, and you hoped that it was true.",
+        "meet": "{A} had planted wheat in the valley before the war. She said that she had come to make sure somebody was left to cut it."
+      },
+      {
+        "name": "Alys",
+        "pronoun": "she",
+        "dead": "Alys had told you that she was afraid, and she had gone anyway. You thought about that for the rest of the day.",
+        "meet": "{A} hadn't slept. She had told you that she was afraid, and you had told her that you were too."
+      },
+      {
+        "name": "Perrin",
+        "pronoun": "he",
+        "dead": "Perrin had sung all the way there. Somebody started one of his songs, and couldn't go on with it.",
+        "meet": "{A} had sung all the way there. Nobody had asked him to, and nobody had asked him to stop."
+      },
+      {
+        "name": "Cuthbert",
+        "pronoun": "he",
+        "dead": "One night, Cuthbert had told his neighbour. You wondered how long she would wait before she gave the cat a name of her own.",
+        "meet": "{A} had left his cat with a neighbour. He had told her that it was only for one night."
+      },
+      {
+        "name": "Sunniva",
+        "pronoun": "she",
+        "dead": "Sunniva still had the string round her left hand.",
+        "meet": "{A} could never remember which was her left hand. She had tied a string round it that morning."
+      }
+    ],
+    "knight": [
+      {
+        "name": "Aubrey",
+        "pronoun": "he",
+        "dead": "In eleven years Aubrey had never asked you why. You wished that he had, because now you were asking yourself.",
+        "meet": "{A} had served with you for eleven years. He had never once asked you why."
+      },
+      {
+        "name": "Yvette",
+        "pronoun": "she",
+        "dead": "Yvette had lost her bet. You put the silver coin in her hand and closed her fingers round it.",
+        "meet": "{A} had bet you a silver coin that you would both see the morning."
+      }
+    ],
+    "bishop": [
+      {
+        "name": "Clement",
+        "pronoun": "he",
+        "dead": "Clement had spoken at every funeral. Nobody knew who was going to speak at his.",
+        "meet": "{A} had spoken at every funeral that you could remember. He had told you that he was tired of it."
+      },
+      {
+        "name": "Ursula",
+        "pronoun": "she",
+        "dead": "Ursula had offered you a blessing that morning, and you had said later.",
+        "meet": "{A} had blessed every one of your soldiers that morning. You had been too busy to stop for yours."
+      }
+    ],
+    "rook": [
+      {
+        "name": "Gunnar",
+        "pronoun": "he",
+        "dead": "Gunnar had stood outside your door every night. That night there would be nobody there, and you wouldn't sleep.",
+        "meet": "{A} had stood outside your door every night for years, so that you could sleep."
+      },
+      {
+        "name": "Philippa",
+        "pronoun": "she",
+        "dead": "Philippa had promised her husband that she would be careful. She had been. It hadn't helped.",
+        "meet": "{A} had promised her husband that she would be careful. You had heard her say it."
+      }
+    ],
+    "queen": []
+  },
+  "theirs": {
+    "pawn": [
+      {
+        "name": "Cole",
+        "pronoun": "he"
+      },
+      {
+        "name": "Osric",
+        "pronoun": "he"
+      },
+      {
+        "name": "Ivo",
+        "pronoun": "he"
+      },
+      {
+        "name": "Garth",
+        "pronoun": "he"
+      },
+      {
+        "name": "Tamsin",
+        "pronoun": "she"
+      },
+      {
+        "name": "Greta",
+        "pronoun": "she"
+      },
+      {
+        "name": "Bess",
+        "pronoun": "she"
+      },
+      {
+        "name": "Merrin",
+        "pronoun": "she"
+      }
+    ],
+    "knight": [
+      {
+        "name": "Rafe",
+        "pronoun": "he"
+      },
+      {
+        "name": "Dunstan",
+        "pronoun": "he"
+      },
+      {
+        "name": "Adela",
+        "pronoun": "she"
+      },
+      {
+        "name": "Ysolt",
+        "pronoun": "she"
+      }
+    ],
+    "bishop": [
+      {
+        "name": "Silas",
+        "pronoun": "he"
+      },
+      {
+        "name": "Eamon",
+        "pronoun": "he"
+      },
+      {
+        "name": "Mildred",
+        "pronoun": "she"
+      },
+      {
+        "name": "Thea",
+        "pronoun": "she"
+      }
+    ],
+    "rook": [
+      {
+        "name": "Bertran",
+        "pronoun": "he"
+      },
+      {
+        "name": "Varn",
+        "pronoun": "he"
+      },
+      {
+        "name": "Brenna",
+        "pronoun": "she"
+      },
+      {
+        "name": "Ragna",
+        "pronoun": "she"
+      }
+    ],
+    "queen": [
+      {
+        "name": "Morwen",
+        "pronoun": "she"
+      },
+      {
+        "name": "Sidonie",
+        "pronoun": "she"
+      },
+      {
+        "name": "Isabeau",
+        "pronoun": "she"
+      }
+    ]
+  }
+}

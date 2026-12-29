@@ -1,0 +1,535 @@
+{
+  "why: first move": [
+    "Nobody had moved since it got light. Each army was waiting for the other one to start.",
+    "Both armies had been standing there since dawn, looking at the land between them."
+  ],
+  "why: x killed": [
+    "{x} had killed {q} {q.at}.",
+    "{q} had died {q.at}, and {x} had done it.",
+    "{x} had killed {q}, and nobody on {S} side had forgotten it."
+  ],
+  "why: x just came": [
+    "{x} had only just got there.",
+    "{s} had seen {x} come."
+  ],
+  "why: x lost a guard": [
+    "{q} used to guard {x}, and now {q} was dead.",
+    "With {q} dead, nobody was guarding {x}."
+  ],
+  "why: x alone": [
+    "Nobody was guarding {x}.",
+    "{x} was {x.at}, and nobody was guarding {x.him}."
+  ],
+  "why: x threatens": [
+    "{x} was attacking {y}.",
+    "{y} was in danger from {x}."
+  ],
+  "why: owed": [
+    "{p} had protected {a} earlier that day.",
+    "{p} had protected {a} earlier, and {a} hadn't forgotten it."
+  ],
+  "why: p in danger": [
+    "{p} was in danger from {e}.",
+    "{e} could strike at {p}, and it would have been the end of {p.him}.",
+    "{e} {e.came} {p}."
+  ],
+  "why: p lost a guard": [
+    "With {q} dead, nobody was guarding {p}.",
+    "{q} used to guard {p}. Somebody else had to do it now."
+  ],
+  "why: a in danger": [
+    "{a} was in danger from {e}."
+  ],
+  "why: a in danger from a killer": [
+    "{e} had already killed {q}, and now {e.he} was attacking {a}."
+  ],
+  "why: partner of a killer": [
+    "{k} had killed {q}, and {S} soldiers couldn't get to {k.him}. So they went for {v} instead, {k.partner}."
+  ],
+  "why: few left": [
+    "There was hardly anybody left to send.",
+    "{s} looked round for somebody to send, and there were only {left} left."
+  ],
+  "why: place/wheat": [
+    "Whoever held the wheat would eat that winter.",
+    "The wheat was what both kingdoms had come for."
+  ],
+  "why: place/village": [
+    "The village had burned in the first week of the war, but its walls were still good to hide behind.",
+    "Whoever held the village could stop anyone from coming along the river."
+  ],
+  "why: place/river": [
+    "Everyone was watching the wheat, and nobody was watching the river.",
+    "The river was the quiet way round to the other side."
+  ],
+  "why: place/woods": [
+    "A whole army could come through the woods without being seen.",
+    "The woods were part of the valley too, and nobody was holding them."
+  ],
+  "attacks one": [
+    "{s} sent {a} {to} to attack {x}.",
+    {
+      "text": "{a} charged {to}, straight at {x}.",
+      "range": "near"
+    },
+    {
+      "text": "{s} pointed at {x}, and {a} ran {to} to attack {x.him}.",
+      "range": "near"
+    },
+    {
+      "text": "{a} ran {to}, close enough to strike at {x}.",
+      "range": "near"
+    },
+    {
+      "text": "{s} sent {a} {to} to attack {x}, {x.at}.",
+      "where": "apart"
+    },
+    {
+      "text": "{a} ran {to}. From there {a.he} could strike at {x}, {x.at}.",
+      "range": "near",
+      "where": "apart"
+    },
+    {
+      "text": "{a} ran {to} with a bow, and took aim at {x}.",
+      "range": "far",
+      "where": "together"
+    },
+    {
+      "text": "{s} sent {a} {to} with a bow. From there {a.he} had a clear shot at {x}.",
+      "range": "far",
+      "where": "together"
+    },
+    {
+      "text": "{a} ran {to} with a bow, and took aim at {x}, {x.at}.",
+      "range": "far",
+      "where": "apart"
+    },
+    {
+      "text": "{s} sent {a} {to} with a bow. There was nothing between {a.him} and {x}, {x.at}.",
+      "range": "far",
+      "where": "apart"
+    }
+  ],
+  "attacks someone bigger": [
+    "{s} sent {a} {to} to attack {x}. {a.He} was only a pawn, but {a.he} had a spear, and {x} couldn't ignore it.",
+    "{a} charged {to} with {a.his} spear down, straight at {x}. {x} would have to run, or be killed by a pawn.",
+    {
+      "text": "{s} sent {a} {to}, to drive {x} away from {x.place}. {a.He} was only a pawn, but {x} couldn't ignore a spear.",
+      "where": "apart"
+    }
+  ],
+  "attacks two": [
+    "{s} sent {a} {to} to attack two people at once: {x} and {y}. It would be hard to save both.",
+    "{a} went {to}, where {a.he} could strike at {x} and also at {y}. {f} would have to choose."
+  ],
+  "attacks the commander": [
+    "{s} sent {a} {to}, straight at {f}.",
+    {
+      "text": "{a} saw a way through to {f}, and charged {to}.",
+      "range": "near"
+    },
+    {
+      "text": "{a} charged {to}, close enough to strike at {f}.",
+      "range": "near"
+    },
+    {
+      "text": "{a} ran {to} with a bow, and took aim at {f}.",
+      "range": "far"
+    },
+    {
+      "text": "There was nobody between {a} and {f} any more. {a} ran {to}, and took aim.",
+      "range": "far"
+    },
+    {
+      "text": "{s} sent {a} {to} with a bow. From there {a.he} had a clear shot at {f}.",
+      "range": "far"
+    }
+  ],
+  "attacks the commander and another": [
+    "{a} went {to}, straight at {f}. {x} was in reach as well, but {f} had to be saved first."
+  ],
+  "attacks the commander with someone behind": [
+    "{a} went {to}, straight at {f}. {x} was right behind, in the same line. If {f} got out of the way, {x} would be next."
+  ],
+  "attacks one with another behind": [
+    "{a} went {to} to attack {x}. {y} was right behind, in the same line. If one of them got out of the way, the other would be next."
+  ],
+  "only one in between": [
+    "{a} went {to}. Only {x} stood between {a.him} and {y} now, so {x} couldn't move without leaving {y} open.",
+    "{s} sent {a} {to} to get at {y}. Only {x} was in the way, and {x} couldn't leave now."
+  ],
+  "opens the way": [
+    "{a} went {to}, out of the way of {d}. Now {d} could strike at {x}.",
+    "{s} told {a} to step aside. Behind {a.him} was {d}, with a clear way to {x}."
+  ],
+  "hunts": [
+    "{a} was still looking for {k}. {a.He} went {to}, a step closer to {k.him}.",
+    "{k} was {k.at}. {a} went {to}, a step closer. {a.He} had asked about nothing else since {q} died."
+  ],
+  "finds the killer": [
+    {
+      "text": "{a} went {to}, and there was {k}. {a} told {k.him} that this was for {q}.",
+      "where": "together"
+    },
+    {
+      "text": "{a} went {to}, and from there {a.he} saw {k}, {k.at}. {a} told {k.him} that this was for {q}.",
+      "where": "apart"
+    }
+  ],
+  "guards": [
+    "{s} sent {a} {to} to guard {p}.",
+    {
+      "text": "{a} went {to} to stand with {p}, who had nobody there to help {p.him}.",
+      "where": "together"
+    },
+    {
+      "text": "{s} sent {a} {to} to watch over {p}, {p.at}.",
+      "where": "apart"
+    }
+  ],
+  "guards someone in danger": [
+    "{s} sent {a} {to} to protect {p}.",
+    "{a} ran {to} to protect {p}. Anyone who killed {p.him} now would have to face {a}.",
+    {
+      "text": "{a} ran {to}, and got to {p} in time.",
+      "where": "together"
+    },
+    {
+      "text": "{s} sent {a} {to} to protect {p}, {p.at}.",
+      "where": "apart"
+    },
+    {
+      "text": "{a} ran {to}. If {p} was attacked now, {p.at}, {a} would strike back.",
+      "where": "apart"
+    }
+  ],
+  "steps in between": [
+    "{a} ran {to} and stood between {e} and {p}.",
+    "{s} sent {a} {to}. Now {e} couldn't get to {p} without going through {a}."
+  ],
+  "stands in the way": [
+    "{a} ran {to} and stood in front of {k}.",
+    "{s} called for help, and {a} ran {to} and stood in front of {him}."
+  ],
+  "gets away": [
+    "{e} was coming for {a}. {a} turned and ran {to}, out of reach.",
+    "{a} ran {to}, where {e} couldn't reach {a.him}.",
+    "{s} called {a} away. {a.He} ran {to}, and {e} was too slow to stop {a.him}."
+  ],
+  "takes the tower": [
+    {
+      "text": "{a} climbed to the top of {place} with a bow. From there {a.he} could see as far as {m}.",
+      "act": "tower"
+    },
+    {
+      "text": "{s} wanted somebody with a bow at the top of {place}. {a} climbed up, and looked out as far as {m}.",
+      "act": "tower"
+    }
+  ],
+  "frees": [
+    "{s} sent {a} {to}. That made room for {d} to come out and fight.",
+    "{d} had been stuck behind the others. {a} went {to}, and now {d.he} had a way out."
+  ],
+  "clears the way": [
+    "{s} wanted to get behind the strongest wall of {his} palace, and {a} was in the way. {a} went {to}."
+  ],
+  "holds": [
+    {
+      "text": "{s} sent {a} {to} to put {his} banner in the ground there.",
+      "act": "plant"
+    },
+    {
+      "text": "{s} sent {a} to hold {place}.",
+      "act": "walk"
+    },
+    {
+      "text": "{s} sent {a} {to}, with orders to stay there.",
+      "act": "watch"
+    },
+    {
+      "text": "{a} went {to} with a lantern, to show the others that it was safe.",
+      "act": "lantern",
+      "role": [
+        "pawn"
+      ]
+    },
+    {
+      "text": "{s} asked who would go {to}. {a} said that {a.he} would.",
+      "act": "walk"
+    }
+  ],
+  "joins": [
+    "{m} was {at}, and {s} sent {a} to help {m.him} hold it.",
+    "{a} went {to} to join {m}."
+  ],
+  "contests": [
+    "{m} was already {at}. {s} didn't want to leave {place} to {foes} side, and sent {a} in as well.",
+    "{a} went {to}, and faced {m}. Neither of them wanted to leave."
+  ],
+  "watches": [
+    {
+      "text": "{s} sent {a} {to} to keep an eye on {watch}.",
+      "act": "watch"
+    },
+    {
+      "text": "{s} sent {a} {to} to keep an eye on {m}, {m.at}.",
+      "act": "watch"
+    }
+  ],
+  "closes in": [
+    {
+      "text": "{s} sent {a} {to}. {a.He} was close to {f} now.",
+      "act": "walk"
+    },
+    {
+      "text": "{a} got as far as {place}, and looked for a way to reach {f}.",
+      "act": "sneak"
+    }
+  ],
+  "goes below": [
+    {
+      "text": "There was a door under {place}, and nobody was guarding it. {a} took a lantern and went down, to look for a way to {f}.",
+      "act": "dungeon"
+    }
+  ],
+  "pulls back alone": [
+    "{a} was a long way ahead of the others. {s} called {a.him} back {to}."
+  ],
+  "pulls back": [
+    "{s} called {a} back {to}, closer to {k}."
+  ],
+  "goes back to the dead": [
+    "{a} went {to}, to the place where {q} had been killed. {s} wanted that ground back."
+  ],
+  "two steps away": [
+    {
+      "text": "{a} was nearly across the valley. Two more steps, and {a.he} would be at {home}.",
+      "act": "sneak"
+    },
+    {
+      "text": "Nobody had expected {a} to get this far. {a.He} only had two steps left to {home}.",
+      "act": "sneak"
+    }
+  ],
+  "one step away": [
+    {
+      "text": "{a} could see {home} now. There was one step left.",
+      "act": "sneak"
+    },
+    {
+      "text": "{a} had come all the way across the valley. One more step, and {a.he} would be at {home}.",
+      "act": "sneak"
+    }
+  ],
+  "free to run": [
+    "{a} went {to}. There were no pawns left between {a.him} and {home}.",
+    "{s} sent {a} {to}, on the way to {home}. No pawn could stop {a.him} any more."
+  ],
+  "blocks the road": [
+    "{x} was coming across the valley. {a} ran {to} and blocked {x.his} way.",
+    "{s} sent {a} {to} to block {x}. {x.He} couldn't go any further.",
+    "{a} ran {to} and stood right in front of {x}, to stop {x.him} there."
+  ],
+  "keeps out": [
+    "{s} didn't want {m} to come any closer. {a} went {to}, and now that way was shut.",
+    "{s} sent {a} {to}, to stop {m} from coming any closer."
+  ],
+  "open road": [
+    "{s} sent {a} {to}. From there the way was clear, all the way to {home}."
+  ],
+  "lines up": [
+    "{s} sent {a} {to}, in line with {p}. Now they could go in together."
+  ],
+  "comes out": [
+    "{s} called {a} out of the palace, and sent {a.him} {to}.",
+    "{a} left the palace and went {to}, ready to fight."
+  ],
+  "goes on": [
+    {
+      "text": "{s} sent {a} {to}, to take a little more ground.",
+      "act": "walk",
+      "role": [
+        "pawn"
+      ]
+    },
+    {
+      "text": "{a} went {to}. {s} {swas} looking for a weak place in {foes} side.",
+      "act": "sneak"
+    },
+    {
+      "text": "{s} sent {a} {to}, and waited to see what {f} would do.",
+      "act": "walk"
+    }
+  ],
+  "arrives": [
+    "{a} had walked all the way to {home}. {s} had promised a {new}'s place in {his} army to anyone who got that far, and {a} took it.",
+    "That was {home}. {s} made {a} a {new}, there and then.",
+    "{a.He} had got all the way to {home}. {s} made {a.him} a {new}, there and then."
+  ],
+  "takes cover": [
+    "It wasn't safe to stay in the open. {s} went behind the strongest wall of {his} palace, and the gate came down after {him}. {a} stood in front of it. Nobody would get to {k} now without going through {a}."
+  ],
+  "commander gets away": [
+    "{s} got away {to}.",
+    "{s} saw it in time, and got out of reach.",
+    "Somebody shouted, and {s} moved just in time.",
+    "It was close. {s} only just got {to} in time.",
+    "There was a gap, and {s} took it. {he} got away {to}.",
+    "{s} ran, and didn't stop until {he} {swas} {at}."
+  ],
+  "commander goes out": [
+    "{s} didn't send anyone else this time. {he} went {to} {self}.",
+    "So {s} went {self}, {to}, with a sword and no guard."
+  ],
+  "commander moves": [
+    "{s} went {to}, to be nearer to the ones who were still fighting.",
+    "{s} moved {to}. It was no good staying where everyone expected {k} to be.",
+    "{s} couldn't see enough from there, and went {to}.",
+    "{s} didn't trust the quiet. {he} went {to}, and listened."
+  ],
+  "commander guards": [
+    "{s} went {to} to protect {p} {self}."
+  ],
+  "commander attacks": [
+    "{s} went {to}, to deal with {x} {self}."
+  ],
+  "commander alone": [
+    "There was nobody left to give an order to. {s} went {to} alone.",
+    "{s} kept moving. {he} {swas} the only one left, and as long as {he} kept moving it wasn't over.",
+    "{s} went {to}. It was quiet. Everyone who had come there with {him} was dead.",
+    "{s} looked back once. Nobody was following {him}, because there was nobody left. {he} went {to}.",
+    "{s} had come with fifteen people. Now {he} went {to} by {self}."
+  ],
+  "kills": [
+    "{a} killed {v} {v.at}.",
+    "{s} sent {a} to kill {v}, and {a.he} did.",
+    "{v} was in the way {v.at}. {a} killed {v.him}.",
+    {
+      "text": "{a} and {v} met {at}. {v} was killed.",
+      "range": "near"
+    },
+    {
+      "text": "{v} wouldn't give up {place}. {a} killed {v.him} there.",
+      "range": "near"
+    }
+  ],
+  "kills from far": [
+    "{a} was a long way off, with a bow. {v} never saw who it was, and was killed {v.at}.",
+    "{a} killed {v} with one arrow, from a long way off.",
+    "{v} thought that nobody could reach {v.him} there. An arrow from {a} killed {v.him}."
+  ],
+  "kills someone guarded": [
+    {
+      "text": "{a} killed {v}, though {w} was right there to strike back.",
+      "range": "near"
+    },
+    {
+      "text": "{a} killed {v}. {w} saw it, and was close enough to strike back.",
+      "range": "near"
+    },
+    {
+      "text": "{a} killed {v} with an arrow. {w} was right there, and saw where it came from.",
+      "range": "far"
+    }
+  ],
+  "kills someone alone": [
+    "Nobody was guarding {v}. {a} killed {v.him} {v.at}.",
+    "{a} killed {v} before anyone could get there to help."
+  ],
+  "kills a killer": [
+    "{a} killed {v}. It was for {q}.",
+    "{a} killed {v}, who had killed {q}.",
+    {
+      "text": "{a} asked {v} if {v.he} remembered {q}. Then {a} killed {v.him}.",
+      "range": "near"
+    }
+  ],
+  "strikes back": [
+    "{v} had only just killed {q}. {a} killed {v.him} before {v.he} could get away.",
+    "{a} had seen {v} kill {q}, and killed {v.him} on the same spot.",
+    "{v} paid for {q} at once. {a} killed {v.him} where {v.he} stood."
+  ],
+  "kills before being killed": [
+    "{v} was attacking {a}, so {a} killed {v.him} first.",
+    "It was going to be {a} or {v}. {a} was faster, and {v} was killed."
+  ],
+  "kills to save": [
+    "{v} had been attacking {p}. {a} killed {v.him}, and {p} was safe from {v.him}.",
+    "{a} killed {v}, to save {p}."
+  ],
+  "kills after threatening": [
+    "{a} had been waiting for this. {v} hadn't moved away, and {a} killed {v.him}.",
+    "{v} had stayed too long within reach of {a}. {a} killed {v.him} {v.at}."
+  ],
+  "a pawn kills a queen": [
+    "{v} was the best fighter on {foes} side, and a pawn killed {v.him}. It was {a}. {a.He} stood there and stared at {a.his} own spear."
+  ],
+  "queens fight": [
+    {
+      "text": "The two queens met {at}, and nobody else went near them. {a} killed {v}.",
+      "range": "near"
+    },
+    {
+      "text": "The two queens saw each other from a long way off. {a} was faster with {a.his} bow, and {v} was killed {v.at}.",
+      "range": "far"
+    }
+  ],
+  "kills someone hurrying past": [
+    "{v} tried to run past {a}. {a} killed {v.him} from the side."
+  ],
+  "commander kills": [
+    "{v} had come too close to {k}. {s} killed {v.him} {self}.",
+    "{s} killed {v} {self}, {v.at}.",
+    "{v} had come within reach of {s}, and {s} still knew how to use a sword. {he} killed {v.him} {at}."
+  ],
+  "ends it": [
+    "{a} ran {to}, and {f} looked round for a way out. There wasn't one. Everywhere {f} looked, somebody was already standing there.",
+    "{a} ran {to}. That was the last way out, and {a.he} had closed it."
+  ],
+  "also: guards": [
+    "That also protected {p}.",
+    "From there {a.he} could protect {p}, too."
+  ],
+  "also: attacks": [
+    {
+      "text": "From there {a.he} could also strike at {x}.",
+      "range": "near"
+    },
+    "That also put {x} in danger.",
+    {
+      "text": "From there {a.he} could also strike at {x}, {x.at}.",
+      "range": "near",
+      "where": "apart"
+    },
+    {
+      "text": "And from there {a.he} had a clear shot at {x}.",
+      "range": "far",
+      "where": "together"
+    },
+    {
+      "text": "And from there {a.he} had a clear shot at {x}, {x.at}.",
+      "range": "far",
+      "where": "apart"
+    }
+  ],
+  "after: in danger": [
+    "Now {f} {was} in danger.",
+    "That put {f} in danger."
+  ],
+  "after: safe again": [
+    "{s} {swas} safe again, for now."
+  ],
+  "after: none left": [
+    "{f} had no {vt}s left."
+  ],
+  "after: left alone": [
+    "Now nobody was guarding {y}."
+  ],
+  "after: next": [
+    "{x} was next in reach."
+  ],
+  "after: kills again": [
+    "That was {n} people that {a} had killed now.",
+    "{a} had killed {n} people that day."
+  ]
+}

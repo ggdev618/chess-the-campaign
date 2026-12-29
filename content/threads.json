@@ -1,0 +1,25 @@
+{
+  "vow": [
+    "{s} asked who had done it, and they told {s.him}. It was {k}.",
+    "They told {s.him} that it was {k}. {s} asked where {k.he} was.",
+    "{s} only wanted to know one thing, and that was who had done it. It was {k}."
+  ],
+  "robbed": [
+    "{s} heard who had killed {k}, and went to find {g}. {s.He} said thank you. {s.He} had wanted to do it {s.self}.",
+    "{g} went to find {s}, and told {s.him} that {k} was dead. {s} nodded. It didn't feel the way {s.he} had thought it would."
+  ],
+  "same killer": [
+    "{k} had killed both of them now."
+  ],
+  "never reached": [
+    "{s} had been looking for {k} since {q} died. {s.He} never got there."
+  ],
+  "guard failed": [
+    "{g} had been sent to protect {v}. {g.He} was {g.at} when it happened, and it hadn't been enough.",
+    "{g} had told {v} to stay close. {g.He} kept saying that afterwards, to anyone who would listen."
+  ],
+  "saved for this": [
+    "{v} had put {v.self} in danger for {g} that day. {g} was still alive because of it, and {v} wasn't.",
+    "{v} had protected {g} when nobody else did, and {g} hadn't been there to do the same. {g.He} asked to be left alone for a while."
+  ]
+}

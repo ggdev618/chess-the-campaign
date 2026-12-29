@@ -1,0 +1,30 @@
+{
+  "id": "aldith",
+  "name": "Aldith",
+  "homeLevel": 1000,
+  "ratingShift": -100,
+  "plays": "Trades whenever she can",
+  "who": "Had two hundred and six of your people killed, and wrote down what it saved",
+  "style": {
+    "trade": 4,
+    "queenTrade": 4,
+    "closed": 0.7,
+    "sacrifice": 0.6
+  },
+  "risk": 1,
+  "openings": [
+    "1. e4 e5 2. Nf3 Nc6 3. d4 exd4 4. Nxd4 Nxd4 5. Qxd4",
+    "1. e4 e6 2. d4 d5 3. exd5 exd5",
+    "1. e4 c6 2. d4 d5 3. exd5 cxd5",
+    "1. e4 e5 2. Nf3 Nf6 3. Nxe5 d6 4. Nf3 Nxe4",
+    "1. e4 d5 2. exd5 Qxd5",
+    "1. d4 d5 2. c4 dxc4"
+  ],
+  "thinking": {
+    "seconds": 2.6
+  },
+  "mood": {
+    "weather": "early snow",
+    "theme": "aldith"
+  }
+}

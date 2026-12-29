@@ -1,0 +1,32 @@
+{
+  "id": "tobin",
+  "name": "Tobin",
+  "homeLevel": 700,
+  "ratingShift": -100,
+  "plays": "Hasty. Early queen, loves checks, forgets his defense",
+  "who": "The young king of Carrow. He poisoned his father, your closest friend",
+  "style": {
+    "check": 4,
+    "queenMove": 2.5,
+    "towardKing": 1.4,
+    "quiet": 0.6,
+    "castle": 0.3,
+    "retreat": 0.6
+  },
+  "risk": 1.2,
+  "openings": [
+    "1. e4 e5 2. Qh5 Nc6 3. Bc4",
+    "1. e4 e5 2. Bc4 Nc6 3. Qf3",
+    "1. e4 c5 2. Qh5",
+    "1. e4 d5 2. exd5 Qxd5 3. Nc3 Qe5+",
+    "1. e4 e5 2. Nf3 Qf6",
+    "1. d4 d5 2. c4 e5"
+  ],
+  "thinking": {
+    "seconds": 1.6
+  },
+  "mood": {
+    "weather": "clear, then sudden",
+    "theme": "tobin"
+  }
+}

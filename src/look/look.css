@@ -1,0 +1,23 @@
+body { overflow: hidden; background: #0b0d16; }
+#look { position: fixed; inset: 0; }
+#look canvas { display: block; width: 100%; height: 100%; }
+.look-controls { position: fixed; left: 20px; bottom: 20px; display: flex; flex-wrap: wrap; gap: 10px 22px; max-width: calc(100vw - 40px); }
+.look-controls [hidden] { display: none; }
+.look-controls fieldset:not([hidden]) { display: flex; gap: 4px; padding: 4px; border-radius: 8px; background: rgb(12 14 26 / 72%); }
+.look-controls button { min-height: 40px; padding: 6px 14px; border-color: transparent; }
+.look-controls button[aria-pressed='true'] { background: rgb(243 168 92 / 22%); color: #ffd3a3; }
+.look-note { position: fixed; right: 20px; bottom: 24px; padding: 4px 10px; border-radius: 6px; background: rgb(12 14 26 / 60%); color: var(--dusk); font-size: 15px; }
+.look-hidden .look-controls, .look-hidden .look-note { display: none; }
+@media (max-width: 760px) { .look-note { top: 16px; bottom: auto; } }
+
+.look-waiting {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: max-content;
+  height: max-content;
+  color: #c9c6e8;
+}
+.look-waiting[hidden] {
+  display: none;
+}

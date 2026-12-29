@@ -1,0 +1,32 @@
+{
+  "id": "garrick",
+  "name": "Garrick",
+  "homeLevel": 1300,
+  "ratingShift": -100,
+  "plays": "Closed positions, few risks, a wall around his king",
+  "who": "Shut your brother out in the snow, and listened until he stopped knocking",
+  "style": {
+    "closed": 4,
+    "guardKing": 2.2,
+    "sacrifice": 0.3,
+    "trade": 0.7,
+    "castle": 2,
+    "towardKing": 0.8
+  },
+  "risk": 0.8,
+  "openings": [
+    "1. d4 d5 2. Bf4 Nf6 3. e3 e6 4. c3",
+    "1. d4 Nf6 2. Bf4 e6 3. e3",
+    "1. d4 d5 2. e3 Nf6 3. Bd3 e6 4. f4",
+    "1. e4 e6 2. d4 d5 3. e5 c5",
+    "1. e4 c6 2. d4 d5 3. e5 Bf5",
+    "1. d4 f5 2. c4 e6"
+  ],
+  "thinking": {
+    "seconds": 3.4
+  },
+  "mood": {
+    "weather": "rain",
+    "theme": "garrick"
+  }
+}

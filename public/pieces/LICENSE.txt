@@ -1,0 +1,2 @@
+Chess pieces by Colin M.L. Burnett (Cburnett), GPLv2 or later.
+Taken from https://github.com/lichess-org/lila/tree/master/public/piece/cburnett

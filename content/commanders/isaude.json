@@ -1,0 +1,31 @@
+{
+  "id": "isaude",
+  "name": "Isaude",
+  "homeLevel": 1900,
+  "ratingShift": -175,
+  "plays": "Quiet moves, complications, traps",
+  "who": "Gave your father her word that he would be safe, and had him killed",
+  "style": {
+    "quiet": 1.8,
+    "trade": 0.4,
+    "queenTrade": 0.35,
+    "check": 0.5
+  },
+  "risk": 1,
+  "finishesWithStockfish": true,
+  "openings": [
+    "1. c4 e5 2. g3 Nf6 3. Bg2",
+    "1. Nf3 d5 2. g3 Nf6 3. Bg2",
+    "1. Nf3 Nf6 2. g3",
+    "1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 a6",
+    "1. d4 Nf6 2. c4 e6 3. Nf3 b6",
+    "1. c4 Nf6"
+  ],
+  "thinking": {
+    "seconds": 4.2
+  },
+  "mood": {
+    "weather": "fog",
+    "theme": "isaude"
+  }
+}

@@ -1,0 +1,12 @@
+node_modules/
+dist/
+dist-site/
+.DS_Store
+# Engine files are fetched by `npm run models`
+public/engines/
+# Other people's artwork, kept local for mood only
+Reference Photos/
+# Downloads used by `npm run scans`
+.scans-cache/
+# The narrator, fetched by `npm run voice`
+.voice/

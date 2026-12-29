@@ -1,0 +1,50 @@
+{
+  "id": "osmund",
+  "name": "Osmund",
+  "homeLevel": 2200,
+  "ratingShift": -200,
+  "plays": "Adapts to you, patient, strong endgames",
+  "who": "Brought you up. You have just found out who killed your parents",
+  "style": {
+    "sacrifice": 0.6
+  },
+  "situations": [
+    {
+      "when": "ahead",
+      "style": {
+        "trade": 1.8,
+        "queenTrade": 1.8
+      }
+    },
+    {
+      "when": "behind",
+      "style": {
+        "trade": 0.6,
+        "queenTrade": 0.5,
+        "towardKing": 1.4
+      }
+    },
+    {
+      "when": "endgame",
+      "style": {
+        "quiet": 1.2,
+        "sacrifice": 0.7
+      }
+    }
+  ],
+  "risk": 0.8,
+  "finishesWithStockfish": true,
+  "openings": [
+    "1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O Be7",
+    "1. d4 d5 2. c4 e6 3. Nc3 Nf6 4. Bg5 Be7 5. e3 O-O",
+    "1. d4 Nf6 2. c4 e6 3. g3 d5 4. Bg2",
+    "1. e4 c6 2. d4 d5 3. Nc3 dxe4 4. Nxe4 Bf5"
+  ],
+  "thinking": {
+    "seconds": 5.5
+  },
+  "mood": {
+    "weather": "still",
+    "theme": "osmund"
+  }
+}
